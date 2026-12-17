@@ -48,6 +48,23 @@ Es una sola página (`index.html`) que se publica como artifact de claude.ai. La
 
 Los datos iniciales se importaron de los registros en Excel y del listado de proyectos. **No están en este repositorio.** Incluyen información personal de residentes y viven solo en la base de datos de la plataforma. La carpeta local `seed/` está excluida en `.gitignore`.
 
+### Script de importación
+
+`scripts/importar_datos.py` convierte los registros en documentos para la base de datos. Requiere `openpyxl`.
+
+Recibe tres archivos:
+- un CSV de proyectos (use `scripts/proyectos_plantilla.csv` como plantilla);
+- el Excel de incidentes y reclamaciones;
+- el Excel de asignación de fondos.
+
+Escribe un JSON por documento en `seed/`, con manifiestos `_lote0.json`, `_lote1.json`, etc. Cada manifiesto tiene hasta 50 documentos, listos para cargar con `db_write_files`.
+
+```bash
+python3 scripts/importar_datos.py --proyectos seed/proyectos.csv --incidentes Registro_Incidentes.xlsx --fondos Registro_Fondos.xlsx
+```
+
+El PIN temporal del administrador se pide en pantalla o se lee de la variable de entorno `PMEC_PIN_ADMIN`. Solo se guarda su hash. Ponga el CSV de proyectos y los Excel fuera del repositorio o dentro de `seed/`, porque contienen datos que no deben subirse.
+
 ## Publicar cambios
 
 Editar `index.html` y publicarlo de nuevo sobre el mismo artifact. Las capacidades declaradas son `db`, `assets` (con subida para Contributors) y `downloads`.
