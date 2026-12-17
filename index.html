@@ -4,13 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Plataforma PMEC Área 12</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%22203 175 582 627%22%3E%3Cpolygon points=%22203,175 322,303 322,545 546,545 667,674 203,674%22 fill=%22%232c4f6b%22/%3E%3Cpolygon points=%22322,303 785,303 785,802 667,674 667,435 443,435%22 fill=%22%23f5c559%22/%3E%3C/svg%3E">
 <meta name="claude:search" content="Plataforma de gestión interna para proyectos residenciales: acceso con usuario y PIN de 4 dígitos, roles con permisos por módulo, tareas por proyecto en tablero o lista, registro de incidentes y reclamaciones al seguro con documentos, y registro de asignación de fondos con validación de estatus y alertas de contratación. Interfaz en azul marino y dorado, tipo intranet o sistema de gestión de proyectos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#0d1520);--bg2:light-dark(#f3f5f8,#142030);--ink:light-dark(#122235,#e7edf4);--mute:light-dark(#5a6878,#9fb0c2);
---line:light-dark(#dde3ea,#26364a);--navy:#15324f;--navy2:light-dark(#15324f,#1b3d60);--gold:#f2b11c;--goldi:light-dark(#9a6a00,#f2b11c);
+--line:light-dark(#dde3ea,#26364a);--navy:#2c4f6b;--navy2:light-dark(#2c4f6b,#4a7699);--gold:#f5c559;--goldi:light-dark(#8a6300,#f5c559);
 --red:light-dark(#b3261e,#ff8a80);--redbg:light-dark(#fdecea,#3a1715);--amb:light-dark(#8a5a00,#ffcc66);--ambbg:light-dark(#fff4d6,#3a2c0c);
 --grn:light-dark(#1d6b35,#7fd99a);--grnbg:light-dark(#e6f4ea,#123020);--blu:light-dark(#1d5a96,#8cc4ff);--blubg:light-dark(#e6f0fa,#13283f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -24,7 +25,8 @@ textarea{min-height:84px;resize:vertical}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 button{cursor:pointer;border:0;border-radius:8px;min-height:44px;padding:0 16px;font-weight:600;background:var(--bg2);border:1px solid var(--line)}
 button.pri{background:var(--navy);color:#fff;border-color:var(--navy)}
-button.gold{background:var(--gold);color:#15324f;border-color:var(--gold)}
+button.gold{background:var(--gold);color:#1f3a50;border-color:var(--gold)}
+.badge{display:inline-grid;place-items:center;background:#fff;border-radius:8px;width:40px;height:40px;flex:none}.badge.lg{width:56px;height:56px;border-radius:12px}
 button.dan{color:var(--red)}
 button.sm{min-height:36px;padding:0 12px;font-size:14px}
 button:disabled{opacity:.5;cursor:not-allowed}
@@ -36,7 +38,7 @@ label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin-bott
 #login .brand{background:var(--navy);color:#fff;padding:48px clamp(20px,5vw,64px);display:flex;flex-direction:column;justify-content:space-between;gap:32px;position:relative;overflow:hidden}
 #login .brand h1{font-size:clamp(34px,5vw,52px);font-weight:800;max-width:12ch}
 #login .brand p{color:#c9d6e4;max-width:44ch}
-#login .brand .grid{position:absolute;inset:auto -40px -40px auto;width:340px;opacity:.18}
+#login .brand .grid{position:absolute;inset:auto -50px -110px auto;width:300px;opacity:.14}
 #login .panel{display:flex;align-items:center;justify-content:center;padding:32px 20px}
 #login form{width:100%;max-width:360px;display:grid;gap:18px}
 #pin{font-size:32px;letter-spacing:.6em;text-align:center;font-weight:700;padding-left:.6em}
@@ -129,13 +131,13 @@ legend{font-weight:800;padding:0 6px;font-size:15px}
 <body>
 <section id="login">
   <div class="brand">
-    <div class="logo"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><path d="M4 4h10v26h26v10H4z" fill="#fff"/><path d="M20 4h20v20H30V14H20z" fill="#f2b11c"/></svg><div>PMEC<small>Project Management &amp; Engineer Corp.</small></div></div>
+    <div class="logo"><span class="badge lg"><svg width="40" height="43" viewBox="203 175 582 627" aria-hidden="true"><polygon points="203,175 322,303 322,545 546,545 667,674 203,674" fill="#2c4f6b"/><polygon points="322,303 785,303 785,802 667,674 667,435 443,435" fill="#f5c559"/></svg></span><div>PMEC<small>Project Management &amp; Engineer Corp.</small></div></div>
     <div>
       <h1>Plataforma de gestión Área 12</h1>
       <p>Tareas por proyecto, incidentes y reclamaciones al seguro, y asignación de fondos para los residenciales del Área 12.</p>
     </div>
     <p class="sub" style="color:#9fb3c8">Acceso restringido a personal autorizado.</p>
-    <svg class="grid" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#f2b11c" stroke-width="2"><rect x="10" y="10" width="80" height="80"/><rect x="110" y="10" width="80" height="80"/><rect x="10" y="110" width="80" height="80"/><rect x="110" y="110" width="80" height="80"/><path d="M50 10v180M150 10v180M10 50h180M10 150h180"/></g></svg>
+    <svg class="grid" viewBox="203 175 582 627" aria-hidden="true"><polygon points="203,175 322,303 322,545 546,545 667,674 203,674" fill="#fff"/><polygon points="322,303 785,303 785,802 667,674 667,435 443,435" fill="#f5c559"/></svg>
   </div>
   <div class="panel">
     <form id="lf" autocomplete="off">
@@ -150,7 +152,7 @@ legend{font-weight:800;padding:0 6px;font-size:15px}
 
 <div id="app" class="hide">
   <header class="top"><div class="topin">
-    <div class="logo"><svg width="32" height="32" viewBox="0 0 44 44" aria-hidden="true"><path d="M4 4h10v26h26v10H4z" fill="#fff"/><path d="M20 4h20v20H30V14H20z" fill="#f2b11c"/></svg><div>PMEC<small>Área 12</small></div></div>
+    <div class="logo"><span class="badge"><svg width="28" height="30" viewBox="203 175 582 627" aria-hidden="true"><polygon points="203,175 322,303 322,545 546,545 667,674 203,674" fill="#2c4f6b"/><polygon points="322,303 785,303 785,802 667,674 667,435 443,435" fill="#f5c559"/></svg></span><div>PMEC<small>Área 12</small></div></div>
     <nav class="tabs" id="nav"></nav>
     <div class="me"><button class="sm" id="mebtn" type="button"></button><button class="sm" id="out" type="button">Salir</button></div>
   </div></header>
