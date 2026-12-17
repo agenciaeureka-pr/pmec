@@ -4,6 +4,6 @@
    el login con PIN en el servidor y las reglas (RLS) de la base de datos.
    NUNCA ponga aquí la clave "service_role" ni la "secret key". */
 window.PMEC_CONFIG={
-  url:'',
-  anonKey:''
+  url:'https://rpsfipqohudpozjxtlvg.supabase.co',
+  anonKey:'sb_publishable_L6DOCMRnjSAohjrX7-cUyQ_qYsYV-Na'
 };
