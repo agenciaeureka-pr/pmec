@@ -1,0 +1,13 @@
+# Datos de importación inicial: contienen información personal de residentes
+# (nombres, apartamentos, lesiones) y el hash del PIN temporal del administrador.
+# No se suben a este repositorio público.
+seed/
+
+# Generales
+.env
+.env.*
+node_modules/
+dist/
+build/
+.DS_Store
+*.log

@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plataforma PMEC Área 12</title>
+<meta name="claude:search" content="Plataforma de gestión interna para proyectos residenciales: acceso con usuario y PIN de 4 dígitos, roles con permisos por módulo, tareas por proyecto en tablero o lista, registro de incidentes y reclamaciones al seguro con documentos, y registro de asignación de fondos con validación de estatus y alertas de contratación. Interfaz en azul marino y dorado, tipo intranet o sistema de gestión de proyectos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d1520);--bg2:light-dark(#f3f5f8,#142030);--ink:light-dark(#122235,#e7edf4);--mute:light-dark(#5a6878,#9fb0c2);
+--line:light-dark(#dde3ea,#26364a);--navy:#15324f;--navy2:light-dark(#15324f,#1b3d60);--gold:#f2b11c;--goldi:light-dark(#9a6a00,#f2b11c);
+--red:light-dark(#b3261e,#ff8a80);--redbg:light-dark(#fdecea,#3a1715);--amb:light-dark(#8a5a00,#ffcc66);--ambbg:light-dark(#fff4d6,#3a2c0c);
+--grn:light-dark(#1d6b35,#7fd99a);--grnbg:light-dark(#e6f4ea,#123020);--blu:light-dark(#1d5a96,#8cc4ff);--blubg:light-dark(#e6f0fa,#13283f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+h1,h2,h3{line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;width:100%;min-height:44px}
+textarea{min-height:84px;resize:vertical}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button{cursor:pointer;border:0;border-radius:8px;min-height:44px;padding:0 16px;font-weight:600;background:var(--bg2);border:1px solid var(--line)}
+button.pri{background:var(--navy);color:#fff;border-color:var(--navy)}
+button.gold{background:var(--gold);color:#15324f;border-color:var(--gold)}
+button.dan{color:var(--red)}
+button.sm{min-height:36px;padding:0 12px;font-size:14px}
+button:disabled{opacity:.5;cursor:not-allowed}
+a{color:var(--blu)}
+label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin-bottom:4px}
+.hide{display:none!important}
+/* login */
+#login{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+#login .brand{background:var(--navy);color:#fff;padding:48px clamp(20px,5vw,64px);display:flex;flex-direction:column;justify-content:space-between;gap:32px;position:relative;overflow:hidden}
+#login .brand h1{font-size:clamp(34px,5vw,52px);font-weight:800;max-width:12ch}
+#login .brand p{color:#c9d6e4;max-width:44ch}
+#login .brand .grid{position:absolute;inset:auto -40px -40px auto;width:340px;opacity:.18}
+#login .panel{display:flex;align-items:center;justify-content:center;padding:32px 20px}
+#login form{width:100%;max-width:360px;display:grid;gap:18px}
+#pin{font-size:32px;letter-spacing:.6em;text-align:center;font-weight:700;padding-left:.6em}
+.msg{font-size:14px;padding:10px 12px;border-radius:8px}
+.msg.err{background:var(--redbg);color:var(--red)}.msg.ok{background:var(--grnbg);color:var(--grn)}.msg.inf{background:var(--blubg);color:var(--blu)}
+@media(max-width:760px){#login{grid-template-columns:1fr}#login .brand{padding:28px 20px}#login .brand .grid{display:none}}
+/* app */
+header.top{background:var(--navy);color:#fff;position:sticky;top:0;z-index:20}
+.topin{max-width:1320px;margin:auto;display:flex;align-items:center;gap:16px;padding:10px 16px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.02em}
+.logo small{display:block;font-weight:500;color:#b9c9da;font-size:12px;letter-spacing:0}
+nav.tabs{display:flex;gap:4px;overflow-x:auto;flex:1}
+nav.tabs a{color:#d5e0ec;text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:600;white-space:nowrap;font-size:15px}
+nav.tabs a[aria-current=page]{background:rgba(255,255,255,.12);color:#fff;box-shadow:inset 0 -3px 0 var(--gold)}
+.me{display:flex;align-items:center;gap:8px}
+.me button{background:transparent;color:#fff;border-color:rgba(255,255,255,.3)}
+main{max-width:1320px;margin:auto;padding:20px 16px 60px}
+.head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.head h1{font-size:clamp(28px,4vw,40px);font-weight:800}
+.head p{margin:4px 0 0;color:var(--mute)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-bottom:14px}
+.bar>*{flex:1 1 160px;max-width:260px}.bar>button{flex:0 0 auto}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:20px}
+.kpi{background:var(--bg2);border-radius:12px;padding:14px 16px;border:1px solid var(--line)}
+.kpi b{display:block;font-size:28px;font-weight:800;line-height:1.15}
+.kpi span{font-size:13px;color:var(--mute);font-weight:600}
+.kpi.al b{color:var(--red)}.kpi.wa b{color:var(--amb)}.kpi.go{background:var(--navy);color:#fff;border-color:var(--navy)}.kpi.go span{color:#c9d6e4}.kpi.go b{color:var(--gold)}
+.kpi[data-go]{cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12px;color:var(--mute);font-weight:700;padding:8px;border-bottom:2px solid var(--line);white-space:nowrap;background:var(--bg)}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.row{cursor:pointer}tr.row:hover td{background:var(--bg2)}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.chip{display:inline-block;font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;white-space:nowrap;background:var(--bg2);color:var(--mute)}
+.chip.r{background:var(--redbg);color:var(--red)}.chip.a{background:var(--ambbg);color:var(--amb)}.chip.g{background:var(--grnbg);color:var(--grn)}.chip.b{background:var(--blubg);color:var(--blu)}.chip.n{background:var(--navy);color:#fff}
+.sub{color:var(--mute);font-size:13px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--bg)}
+.card h2{font-size:19px;margin-bottom:12px}
+.alerts{display:grid;gap:6px;max-height:520px;overflow:auto}
+.alerts button{display:flex;gap:10px;align-items:flex-start;text-align:left;background:var(--bg);font-weight:500;padding:10px 12px;min-height:0}
+.alerts button:hover{background:var(--bg2)}.alerts .chip{flex:none}
+.hb{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.hb i{display:block;height:14px;border-radius:4px;background:var(--navy2)}
+.hb i.g{background:var(--gold)}
+.kan{display:grid;grid-template-columns:repeat(4,minmax(240px,1fr));gap:12px;overflow-x:auto;padding-bottom:8px}
+.col{background:var(--bg2);border-radius:12px;padding:10px;min-height:200px}
+.col h3{font-size:14px;padding:4px 4px 10px;display:flex;justify-content:space-between}
+.tk{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer;display:grid;gap:6px}
+.tk:hover{border-color:var(--navy2)}
+.tk b{font-size:15px}
+.tk .m{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--mute)}
+.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.pc{border:1px solid var(--line);border-radius:12px;padding:14px;cursor:pointer;display:grid;gap:6px;background:var(--bg)}
+.pc:hover{border-color:var(--navy2)}
+.pc h3{font-size:17px}
+.pc .c{display:flex;gap:6px;flex-wrap:wrap}
+/* modal */
+#ov{position:fixed;inset:0;background:rgba(8,16,28,.55);z-index:50;display:flex;justify-content:flex-end}
+#md{background:var(--bg);width:min(860px,100%);height:100%;overflow:auto;box-shadow:-8px 0 30px rgba(0,0,0,.25)}
+.mh{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:14px 20px;display:flex;gap:10px;align-items:center;justify-content:space-between;z-index:2}
+.mh h2{font-size:21px}
+.mb{padding:18px 20px 40px;display:grid;gap:18px}
+fieldset{border:1px solid var(--line);border-radius:12px;padding:14px;margin:0}
+legend{font-weight:800;padding:0 6px;font-size:15px}
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.fg .w2{grid-column:1/-1}
+.ro{background:var(--bg2);border-radius:8px;padding:10px;min-height:44px;font-weight:600;font-variant-numeric:tabular-nums}
+.val{display:grid;gap:6px}
+.docs{display:grid;gap:8px}
+.doc{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:8px 10px;flex-wrap:wrap}
+.doc a{font-weight:600;flex:1 1 200px;overflow-wrap:anywhere}
+.hist{font-size:13px;color:var(--mute);display:grid;gap:4px;max-height:220px;overflow:auto}
+.cm{border-left:3px solid var(--gold);padding:4px 10px;margin:6px 0;font-size:14px}
+.mx td,.mx th{text-align:center}.mx td:first-child,.mx th:first-child{text-align:left}
+.mx select{min-width:110px}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 18px;border-radius:10px;z-index:80;font-weight:600;max-width:90vw}
+.empty{padding:40px 20px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:12px}
+.chk{display:flex;gap:8px;align-items:center;font-weight:600;color:var(--ink);font-size:15px}
+.chk input{width:22px;min-height:22px}
+.steps{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.steps span{flex:1 1 90px;font-size:12px;font-weight:700;padding:6px 8px;border-radius:6px;background:var(--bg2);color:var(--mute);text-align:center}
+.steps span.on{background:var(--navy);color:#fff}.steps span.dn{background:var(--grnbg);color:var(--grn)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-size:12px;font-weight:700}.stack td:empty{display:none}.kan{grid-template-columns:repeat(4,minmax(240px,85vw))}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<section id="login">
+  <div class="brand">
+    <div class="logo"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><path d="M4 4h10v26h26v10H4z" fill="#fff"/><path d="M20 4h20v20H30V14H20z" fill="#f2b11c"/></svg><div>PMEC<small>Project Management &amp; Engineer Corp.</small></div></div>
+    <div>
+      <h1>Plataforma de gestión Área 12</h1>
+      <p>Tareas por proyecto, incidentes y reclamaciones al seguro, y asignación de fondos para los residenciales del Área 12.</p>
+    </div>
+    <p class="sub" style="color:#9fb3c8">Acceso restringido a personal autorizado.</p>
+    <svg class="grid" viewBox="0 0 200 200" aria-hidden="true"><g fill="none" stroke="#f2b11c" stroke-width="2"><rect x="10" y="10" width="80" height="80"/><rect x="110" y="10" width="80" height="80"/><rect x="10" y="110" width="80" height="80"/><rect x="110" y="110" width="80" height="80"/><path d="M50 10v180M150 10v180M10 50h180M10 150h180"/></g></svg>
+  </div>
+  <div class="panel">
+    <form id="lf" autocomplete="off">
+      <div><h2 style="font-size:26px">Iniciar sesión</h2><p class="sub">Seleccione su nombre y entre su PIN de 4 dígitos.</p></div>
+      <div><label for="lu">Usuario</label><select id="lu"><option value="">Conectando…</option></select></div>
+      <div><label for="pin">PIN</label><input id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="PIN de 4 dígitos"></div>
+      <div id="lmsg" class="msg inf">Cargando usuarios…</div>
+      <button class="pri" id="lbtn" type="submit">Entrar</button>
+    </form>
+  </div>
+</section>
+
+<div id="app" class="hide">
+  <header class="top"><div class="topin">
+    <div class="logo"><svg width="32" height="32" viewBox="0 0 44 44" aria-hidden="true"><path d="M4 4h10v26h26v10H4z" fill="#fff"/><path d="M20 4h20v20H30V14H20z" fill="#f2b11c"/></svg><div>PMEC<small>Área 12</small></div></div>
+    <nav class="tabs" id="nav"></nav>
+    <div class="me"><button class="sm" id="mebtn" type="button"></button><button class="sm" id="out" type="button">Salir</button></div>
+  </div></header>
+  <main id="main"></main>
+</div>
+<div id="ov" class="hide" role="dialog" aria-modal="true"><div id="md"></div></div>
+<div id="toast" class="hide" role="status"></div>
+
+<script>
+{
+/* ---------- constantes ---------- */
+const MODS=[['panel','Panel'],['tareas','Tareas'],['incidentes','Incidentes y reclamaciones'],['fondos','Asignación de fondos'],['proyectos','Proyectos'],['usuarios','Usuarios y roles']];
+const LV={no:0,ver:1,editar:2};
+const T_EST=['Pendiente','En progreso','En espera','Completada'];
+const T_PRI=['Alta','Media','Baja'];
+const I_EST=['Recibido','Notificado a AVP','Sometido a aseguradora','Reclamación abierta','En ajuste / evaluación','Pagado / resuelto','Denegado','Cerrado'];
+const I_CERR=['Pagado / resuelto','Denegado','Cerrado'];
+const I_TIPO=['','Caída / lesión','Daño a la propiedad','Daño a vehículo','Problema eléctrico','Filtración / agua','Vandalismo / hurto','Mordida de animal','Otro'];
+const F_EST=['PENDIENTE SOMETER','PENDIENTE SOMETER (REVISAR COSTOS)','SOMETIDO APROB FONDOS','ENVIADO ARTURO PARA REVISION','EN PROCESO APROBACION AVP','FONDOS APROBADOS','EN PROCESO ESTIMADOS','EN PROCESO ADJUDICACION','EN PROCESO (VER COMMENTS)','SE SOLICITÓ EXTENSION DE FONDOS','***NEED TO REVISE***','ADJUDICADO','COMPLETADO *CERRADO*','FONDOS EXPIRADOS','APROBADO EN OTRO FONDO','NO PROCEDIÓ / NO APROBADO'];
+const F_NEEDAPR=['FONDOS APROBADOS','EN PROCESO ESTIMADOS','EN PROCESO ADJUDICACION','SE SOLICITÓ EXTENSION DE FONDOS','ADJUDICADO','COMPLETADO *CERRADO*'];
+const F_NEEDADJ=['ADJUDICADO','COMPLETADO *CERRADO*'];
+const F_PENDAPR=['SOMETIDO APROB FONDOS','ENVIADO ARTURO PARA REVISION','EN PROCESO APROBACION AVP'];
+const F_CERR=['COMPLETADO *CERRADO*','NO PROCEDIÓ / NO APROBADO','APROBADO EN OTRO FONDO'];
+const DOC_CAT_I=['Notificación a AVP','Notificación a aseguradora','Carta / respuesta de aseguradora','Fotos','Informe médico','Estimado / factura','Relevo / acuerdo','Querella policía','Otro'];
+const DOC_CAT_F=['Solicitud de fondos','Carta de aprobación','Estimados / cotizaciones','Pliegos / subasta','Contrato','NTP','Factura','Otro'];
+const ALC={'VENCIDO':'r','VENCE ≤30 DÍAS':'r','VENCE ≤60 DÍAS':'a','PENDIENTE APROBACIÓN':'b','SIN FECHA LÍMITE':'','EN TÉRMINO':'g','ADJUDICADO':'n','CERRADO':'g','FONDOS EXPIRADOS':'r'};
+
+/* ---------- estado ---------- */
+const S={db:null,assets:null,dl:null,col:{usuarios:{},roles:{},proyectos:{},incidentes:{},fondos:{},tareas:{}},ok:{},me:null,route:'panel',pid:null,
+  f:{t:{p:'',e:'',r:'',q:'',v:'kan',mine:false},i:{p:'',e:'',a:'',q:''},f:{p:'',e:'',a:'',q:''}},modal:null};
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>n==null||n===''||isNaN(n)?'—':Number(n).toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2});
+const moneyK=n=>Math.abs(n)>=1e6?'$'+(n/1e6).toFixed(2)+' M':Math.abs(n)>=1e3?'$'+Math.round(n/1e3).toLocaleString('en-US')+' K':money(n);
+const pd=s=>{if(!s||!/^\d{4}-\d{2}-\d{2}/.test(s))return null;const[y,m,d]=s.slice(0,10).split('-').map(Number);return new Date(y,m-1,d)};
+const fd=s=>{const d=pd(s);return d?d.toLocaleDateString('es-PR',{day:'numeric',month:'short',year:'numeric'}):''};
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const todayISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const days=s=>{const d=pd(s);return d?Math.round((d-today())/864e5):null};
+const since=s=>{const d=pd(s);return d?Math.round((today()-d)/864e5):null};
+const nowS=()=>new Date().toISOString();
+const vals=o=>Object.entries(o).map(([id,d])=>({id,...d}));
+const toast=(m,ms=2600)=>{const t=$('toast');t.textContent=m;t.classList.remove('hide');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.add('hide'),ms)};
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+
+/* sha256 (con respaldo si crypto.subtle no está disponible) */
+async function sha(s){
+  try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+  catch(e){return sha2(s)}
+}
+function sha2(s){const K=[],H=[];let n=2,c=0;const isP=x=>{for(let i=2;i*i<=x;i++)if(x%i==0)return false;return true};
+  while(c<64){if(isP(n)){if(c<8)H[c]=(Math.pow(n,1/2)*2**32)|0;K[c++]=(Math.pow(n,1/3)*2**32)|0}n++}
+  const b=[...new TextEncoder().encode(s)],l=b.length*8;b.push(128);while(b.length%64!=56)b.push(0);for(let i=7;i>=0;i--)b.push(i>3?0:(l>>>(i*8))&255);
+  const r=(x,y)=>(x>>>y)|(x<<(32-y));
+  for(let j=0;j<b.length;j+=64){const w=[];for(let i=0;i<16;i++)w[i]=(b[j+i*4]<<24)|(b[j+i*4+1]<<16)|(b[j+i*4+2]<<8)|b[j+i*4+3];
+    for(let i=16;i<64;i++){const s0=r(w[i-15],7)^r(w[i-15],18)^(w[i-15]>>>3),s1=r(w[i-2],17)^r(w[i-2],19)^(w[i-2]>>>10);w[i]=(w[i-16]+s0+w[i-7]+s1)|0}
+    let[a,bb,cc,d,e,f,g,h]=H;
+    for(let i=0;i<64;i++){const t1=(h+(r(e,6)^r(e,11)^r(e,25))+((e&f)^(~e&g))+K[i]+w[i])|0,t2=((r(a,2)^r(a,13)^r(a,22))+((a&bb)^(a&cc)^(bb&cc)))|0;h=g;g=f;f=e;e=(d+t1)|0;d=cc;cc=bb;bb=a;a=(t1+t2)|0}
+    [a,bb,cc,d,e,f,g,h].forEach((v,i)=>H[i]=(H[i]+v)|0)}
+  return H.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('')}
+const pinHash=(uid,pin)=>sha('pmec:'+uid+':'+pin);
+
+/* ---------- permisos ---------- */
+const role=()=>S.me&&S.col.roles[S.me.rol];
+const lvl=m=>{const r=role();return r&&r.permisos?LV[r.permisos[m]||'no']||0:0};
+const can=(m,need='ver')=>lvl(m)>=LV[need];
+const myProj=()=>S.me&&Array.isArray(S.me.proyectos)&&S.me.proyectos.length?new Set(S.me.proyectos):null;
+const inScope=pid=>{const s=myProj();return!s||s.has(pid)};
+const projList=()=>vals(S.col.proyectos).filter(p=>inScope(p.id)).sort((a,b)=>(a.num||99)-(b.num||99));
+const pname=id=>S.col.proyectos[id]?.nombre||'';
+const uname=id=>S.col.usuarios[id]?.nombre||'';
+
+/* ---------- reglas de negocio ---------- */
+function fAlert(f){const s=f.estatus||'';
+  if(F_CERR.includes(s))return'CERRADO';if(s==='ADJUDICADO')return'ADJUDICADO';if(s==='FONDOS EXPIRADOS')return'FONDOS EXPIRADOS';
+  if(F_PENDAPR.includes(s))return'PENDIENTE APROBACIÓN';const d=days(f.fechaLimite);if(d==null)return'SIN FECHA LÍMITE';
+  if(d<0)return'VENCIDO';if(d<=30)return'VENCE ≤30 DÍAS';if(d<=60)return'VENCE ≤60 DÍAS';return'EN TÉRMINO'}
+const fDif=f=>f.montoSolicitado!=null&&f.montoAprobado!=null?Math.max(f.montoSolicitado-f.montoAprobado,0):null;
+const fBal=f=>f.montoAprobado!=null?f.montoAprobado-(f.montoAdjudicado||0):null;
+const fPct=f=>f.montoAprobado?((f.montoAdjudicado||0)/f.montoAprobado):null;
+function fCheck(f){const e=[],w=[];const s=f.estatus;
+  if(!s)e.push('Seleccione el estatus.');if(!f.proyecto&&!f.proyectoId)e.push('Seleccione el proyecto.');if(!f.descripcion)e.push('Escriba la descripción.');
+  if(f.montoSolicitado==null)e.push('Entre la cantidad de fondos solicitados.');
+  if(F_NEEDAPR.includes(s)){if(!f.fechaCarta)e.push(`El estatus “${s}” requiere la fecha de carta de aprobación.`);if(f.montoAprobado==null)e.push(`El estatus “${s}” requiere la cantidad de fondos aprobados.`);if(!f.fechaLimite)w.push('Falta la fecha límite para contratación: no habrá alerta de vencimiento.')}
+  if(F_NEEDADJ.includes(s)){if(!f.fechaAdjudicacion)e.push(`El estatus “${s}” requiere la fecha de adjudicación.`);if(!f.contratista)e.push(`El estatus “${s}” requiere el contratista o suplidor adjudicado.`);if(f.montoAdjudicado==null)e.push(`El estatus “${s}” requiere la cantidad adjudicada.`)}
+  if(f.montoAprobado!=null&&f.montoSolicitado!=null&&f.montoAprobado>f.montoSolicitado)w.push('La cantidad aprobada es mayor que la solicitada.');
+  if(f.montoAdjudicado!=null&&f.montoAprobado!=null&&f.montoAdjudicado>f.montoAprobado)e.push('La cantidad adjudicada no puede exceder la cantidad aprobada.');
+  if(f.fechaCarta&&f.fechaSolicitud&&f.fechaCarta<f.fechaSolicitud)e.push('La fecha de la carta de aprobación es anterior a la fecha de solicitud.');
+  if(f.fechaAdjudicacion&&f.fechaLimite&&f.fechaAdjudicacion>f.fechaLimite)w.push('La adjudicación ocurrió después de la fecha límite para contratación.');
+  if(f.fechaNTP&&f.fechaAdjudicacion&&f.fechaNTP<f.fechaAdjudicacion)w.push('La fecha NTP es anterior a la adjudicación.');
+  if(s==='FONDOS EXPIRADOS'||fAlert(f)==='VENCIDO')w.push('Fondos vencidos o expirados: considere solicitar extensión.');
+  return{e,w}}
+const iOpen=i=>!I_CERR.includes(i.estatus);
+function iAlerts(i){const a=[];if(!iOpen(i))return a;const d=since(i.fechaIncidente);
+  if(!i.fechaAVP&&d!=null&&d>3)a.push(['r','Sin notificar a AVP ('+d+' días)']);
+  if(i.fechaAVP&&!i.fechaAseguradora&&since(i.fechaAVP)>7)a.push(['a','Sin someter a la aseguradora']);
+  if(i.fechaAseguradora&&!i.numeroCaso&&since(i.fechaAseguradora)>14)a.push(['a','Sin número de caso del seguro']);
+  return a}
+const tLate=t=>t.estado!=='Completada'&&t.fechaLimite&&days(t.fechaLimite)<0;
+
+/* ---------- datos ---------- */
+const COLS=['usuarios','roles','proyectos','incidentes','fondos','tareas'];
+let rq=0;
+function schedule(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;onData()})}
+async function boot(){
+  const lm=$('lmsg');
+  const timer=setTimeout(()=>{if(!S.ok.usuarios){lm.className='msg err';lm.textContent='No se pudo conectar con la base de datos todavía. Verifique su conexión; la página sigue intentando.'}},10000);
+  let db=null;try{db=await window.claude?.use?.('db')}catch(e){}
+  if(!db){clearTimeout(timer);lm.className='msg err';lm.textContent='La base de datos no está disponible en esta vista. Abra la plataforma desde su enlace de claude.ai con una sesión iniciada.';return}
+  S.db=db;
+  for(const c of COLS){db.collection(c).onSnapshot(sn=>{const o={};sn.docs.forEach(d=>o[d.id]=d.data());S.col[c]=o;if(!sn.metadata.fromCache)S.ok[c]=true;if(c==='usuarios'&&S.ok.usuarios)clearTimeout(timer);schedule()},
+    e=>{if(c==='usuarios'){clearTimeout(timer);lm.className='msg err';lm.textContent='Error al leer los datos ('+e.code+').'}})}
+  try{S.assets=await window.claude.use('assets')}catch(e){}
+  try{S.dl=await window.claude.use('downloads')}catch(e){}
+}
+async function save(coll,id,data,isNew){
+  try{if(isNew)await S.db.doc(coll+'/'+id).set(data);else await S.db.doc(coll+'/'+id).update(data);return true}
+  catch(e){toast(e.code==='invalid_argument'?'No tiene permiso para guardar cambios en esta plataforma. Pida al dueño acceso de Contributor.':e.code==='quota_exceeded'?'Se alcanzó el límite de almacenamiento.':'No se pudo guardar ('+(e.code||'error')+'). Intente otra vez.',5000);return false}}
+async function del(coll,id){try{await S.db.doc(coll+'/'+id).delete();return true}catch(e){toast('No se pudo eliminar ('+(e.code||'error')+').');return false}}
+const newId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const nextNum=coll=>Math.max(0,...vals(S.col[coll]).map(x=>x.num||0))+1;
+const histAdd=(rec,accion)=>[...(rec.historial||[]),{at:nowS(),por:S.me.nombre,accion}].slice(-60);
+
+/* ---------- login ---------- */
+function lockInfo(uid){try{return JSON.parse(localStorage.getItem('pmec-lock-'+uid)||'{}')}catch(e){return{}}}
+function lockSet(uid,o){try{localStorage.setItem('pmec-lock-'+uid,JSON.stringify(o))}catch(e){}}
+function fillUsers(){const sel=$('lu'),cur=sel.value;const us=vals(S.col.usuarios).filter(u=>u.activo!==false).sort((a,b)=>a.nombre.localeCompare(b.nombre));
+  if(!S.ok.usuarios&&!us.length)return;
+  sel.innerHTML='<option value="">Seleccione…</option>'+us.map(u=>`<option value="${esc(u.id)}">${esc(u.nombre)}</option>`).join('');sel.value=cur;
+  const m=$('lmsg');if(m.classList.contains('inf')){if(us.length){m.className='msg hide'}else{m.className='msg err';m.textContent='No hay usuarios activos registrados.'}}}
+$('lf').addEventListener('submit',async e=>{e.preventDefault();const uid=$('lu').value,pin=$('pin').value,m=$('lmsg');
+  const err=t=>{m.className='msg err';m.textContent=t;$('pin').value='';$('pin').focus()};
+  if(!uid)return err('Seleccione su nombre.');if(!/^\d{4}$/.test(pin))return err('El PIN debe tener 4 dígitos.');
+  const L=lockInfo(uid);if(L.until&&Date.now()<L.until)return err('Demasiados intentos. Espere '+Math.ceil((L.until-Date.now())/1000)+' segundos.');
+  const u=S.col.usuarios[uid];if(!u||u.activo===false)return err('Usuario no disponible.');
+  if(await pinHash(uid,pin)!==u.pinHash){const n=(L.n||0)+1;lockSet(uid,n>=5?{n:0,until:Date.now()+60000}:{n});return err(n>=5?'PIN incorrecto. Acceso bloqueado por 1 minuto.':'PIN incorrecto. Intentos restantes: '+(5-n)+'.')}
+  lockSet(uid,{});login(uid)});
+$('pin').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,4);if(e.target.value.length===4)$('lf').requestSubmit()});
+function login(uid){S.uid=uid;try{sessionStorage.setItem('pmec-s',JSON.stringify({uid,t:Date.now()}))}catch(e){}
+  $('pin').value='';$('login').classList.add('hide');$('app').classList.remove('hide');S.route=null;onData();
+  if(S.col.usuarios[uid]?.cambiarPin)setTimeout(()=>openPin(true),300)}
+function logout(msg){S.uid=null;S.me=null;try{sessionStorage.removeItem('pmec-s')}catch(e){}closeModal();$('app').classList.add('hide');$('login').classList.remove('hide');$('main').innerHTML='';
+  if(msg){const m=$('lmsg');m.className='msg inf';m.textContent=msg}}
+$('out').onclick=()=>logout();
+let lastAct=Date.now();['pointerdown','keydown'].forEach(x=>addEventListener(x,()=>{lastAct=Date.now();if(S.uid)try{sessionStorage.setItem('pmec-s',JSON.stringify({uid:S.uid,t:Date.now()}))}catch(e){}},true));
+setInterval(()=>{if(S.uid&&Date.now()-lastAct>30*60e3)logout('La sesión se cerró por 30 minutos de inactividad.')},30e3);
+try{const s=JSON.parse(sessionStorage.getItem('pmec-s')||'null');if(s&&Date.now()-s.t<30*60e3)S.pending=s.uid}catch(e){}
+
+/* ---------- ciclo de render ---------- */
+function onData(){fillUsers();
+  if(S.pending&&S.col.usuarios[S.pending]){const p=S.pending;S.pending=null;login(p);return}
+  if(!S.uid)return;const u=S.col.usuarios[S.uid];
+  if(S.ok.usuarios&&(!u||u.activo===false)){logout('Su usuario fue desactivado o eliminado.');return}
+  if(!u)return;S.me={id:S.uid,...u};
+  $('mebtn').textContent=S.me.nombre+' · '+(role()?.nombre||'sin rol');
+  drawNav();const want=(location.hash.slice(1)||'panel');const r=MODS.find(m=>m[0]===want&&can(m[0]))?want:(MODS.find(m=>can(m[0]))||[null])[0];
+  if(r!==S.route){S.route=r;drawView()}else drawContent();
+  if(S.modal&&S.modal.refresh)S.modal.refresh()}
+function drawNav(){$('nav').innerHTML=MODS.filter(m=>can(m[0])).map(m=>`<a href="#${m[0]}" ${m[0]===S.route?'aria-current="page"':''}>${m[1]}</a>`).join('')}
+addEventListener('hashchange',()=>{if(!S.uid)return;const h=location.hash.slice(1);if(MODS.some(m=>m[0]===h)&&can(h)){S.route=h;S.pid=null;drawNav();drawView()}});
+function drawView(){drawNav();const m=$('main');if(!S.route){m.innerHTML='<div class="empty">Su rol no tiene acceso a ningún módulo. Contacte al administrador.</div>';return}
+  V[S.route].shell(m);drawContent();scrollTo(0,0)}
+function drawContent(){if(S.route&&V[S.route])V[S.route].body()}
+$('mebtn').onclick=()=>openPin(false);
+
+/* ---------- utilidades UI ---------- */
+const opt=(arr,sel,blank)=>(blank!=null?`<option value="">${esc(blank)}</option>`:'')+arr.map(a=>{const[v,l]=Array.isArray(a)?a:[a,a];return`<option value="${esc(v)}" ${String(v)===String(sel??'')?'selected':''}>${esc(l)}</option>`}).join('');
+const projOpts=(sel,blank='Todos los proyectos')=>opt(projList().map(p=>[p.id,p.nombre]),sel,blank);
+const userOpts=(sel,blank='Todos')=>opt(vals(S.col.usuarios).filter(u=>u.activo!==false).sort((a,b)=>a.nombre.localeCompare(b.nombre)).map(u=>[u.id,u.nombre]),sel,blank);
+function bindBar(key,ids){ids.forEach(([id,k])=>{const el=$(id);if(!el)return;el.addEventListener(el.tagName==='INPUT'&&el.type!=='checkbox'?'input':'change',()=>{S.f[key][k]=el.type==='checkbox'?el.checked:el.value;drawContent()})})}
+function csv(rows,name){const keys=Object.keys(rows[0]||{});const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const txt='\ufeff'+[keys.map(q).join(','),...rows.map(r=>keys.map(k=>q(r[k])).join(','))].join('\r\n');
+  if(!S.dl){toast('La descarga no está disponible en esta vista.');return}
+  S.dl.save({filename:name+'-'+todayISO()+'.csv',data:txt}).catch(()=>toast('Descarga cancelada.'))}
+let exportRows=null;addEventListener('claude:export',e=>{if(S.uid&&exportRows)e.detail.setRows('#tbl',exportRows)});
+
+/* ---------- modal ---------- */
+function openModal(o){S.modal=o;$('md').innerHTML=`<div class="mh"><h2 id="mt"></h2><div style="display:flex;gap:8px">${o.actions||''}<button class="sm" type="button" id="mx">Cerrar</button></div></div><div class="mb" id="mbody"></div>`;
+  $('mt').textContent=o.title;$('ov').classList.remove('hide');$('mx').onclick=closeModal;o.draw($('mbody'));document.body.style.overflow='hidden';setTimeout(()=>$('md').querySelector('input,select,textarea')?.focus(),50)}
+function closeModal(){S.modal=null;$('ov').classList.add('hide');$('md').innerHTML='';document.body.style.overflow='';hotDraft=null}
+$('ov').addEventListener('click',e=>{if(e.target.id==='ov')closeModal()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&S.modal)closeModal()});
+
+/* formulario genérico */
+function fieldHTML(f,rec,ro){const v=rec[f.k];const id='f_'+f.k;const cls=f.w?'w2':'';
+  if(f.calc)return`<div class="${cls}"><label>${esc(f.l)}</label><div class="ro" id="${id}">${f.calc(rec)}</div></div>`;
+  if(ro){let s=v;if(f.t==='date')s=fd(v);else if(f.t==='money')s=money(v);else if(f.t==='proj')s=pname(v)||rec.proyecto||'';else if(f.t==='user')s=uname(v);
+    return`<div class="${cls}"><label>${esc(f.l)}</label><div class="ro" style="font-weight:500;white-space:pre-wrap">${esc(s||'—')}</div></div>`}
+  let inp;const req=f.req?' *':'';
+  if(f.t==='sel')inp=`<select id="${id}" name="${f.k}">${opt(f.o,v,f.blank)}</select>`;
+  else if(f.t==='proj')inp=`<select id="${id}" name="${f.k}">${projOpts(v,'Seleccione…')}</select>`;
+  else if(f.t==='user')inp=`<select id="${id}" name="${f.k}">${userOpts(v,'Sin asignar')}</select>`;
+  else if(f.t==='area')inp=`<textarea id="${id}" name="${f.k}">${esc(v)}</textarea>`;
+  else if(f.t==='money')inp=`<input id="${id}" name="${f.k}" type="number" step="0.01" min="0" inputmode="decimal" value="${v==null?'':esc(v)}">`;
+  else inp=`<input id="${id}" name="${f.k}" type="${f.t==='date'?'date':'text'}" value="${esc(v)}">`;
+  return`<div class="${cls}"><label for="${id}">${esc(f.l)}${req}</label>${inp}</div>`}
+function readForm(fields,base){const o={...base};fields.forEach(f=>{if(f.calc)return;const el=$('f_'+f.k);if(!el)return;let v=el.value;
+  if(f.t==='money')v=v===''?null:Math.round(parseFloat(v)*100)/100;else v=v.trim?v.trim():v;o[f.k]=v});return o}
+function diffLabels(fields,a,b){return fields.filter(f=>!f.calc&&JSON.stringify(a[f.k]??'')!==JSON.stringify(b[f.k]??'')).map(f=>f.l)}
+
+/* documentos */
+function docsHTML(rec,cats,edit,isNew){const d=rec.documentos||[];
+  return`<fieldset id="docsbox"><legend>Documentos (${d.length})</legend><div class="docs">${d.length?d.map((x,i)=>`<div class="doc"><span class="chip b">${esc(x.categoria)}</span><a href="${/^\/_blob\/|^https:\/\//.test(x.url)?esc(x.url):'#'}" target="_blank" rel="noopener">${esc(x.nombre)}</a><span class="sub">${esc(fd(x.fecha?.slice(0,10)))} · ${esc(x.por)}</span>${edit?`<button class="sm dan" type="button" data-deldoc="${i}">Quitar</button>`:''}</div>`).join(''):'<p class="sub" style="margin:0">No hay documentos.</p>'}</div>
+  ${edit?(isNew?'<p class="sub">Guarde el registro primero para poder subir documentos.</p>':S.assets?`<div class="fg" style="margin-top:12px"><div><label for="dcat">Tipo de documento</label><select id="dcat">${opt(cats,cats[0])}</select></div><div><label for="dfile">Archivo(s) (PDF, imágenes, etc.)</label><input id="dfile" type="file" multiple></div></div><p class="sub" id="dst"></p>`:'<p class="sub">La subida de documentos no está disponible para su nivel de acceso en esta vista.</p>'):''}</fieldset>`}
+function bindDocs(coll,id){const fi=$('dfile');
+  if(fi)fi.onchange=async()=>{const files=[...fi.files];if(!files.length)return;const st=$('dst');const cat=$('dcat').value;const add=[];
+    for(const[n,f]of files.entries()){st.textContent=`Subiendo ${n+1} de ${files.length}: ${f.name}…`;
+      try{const r=await S.assets.upload(f);add.push({id:r.id,url:r.url,nombre:f.name,tipo:r.contentType,tam:r.sizeBytes,categoria:cat,fecha:nowS(),por:S.me.nombre})}
+      catch(e){st.textContent=`No se pudo subir ${f.name}: ${e?.message||e?.code||'error'}`;fi.value='';if(!add.length)return}}
+    const rec=S.col[coll][id];if(await save(coll,id,{documentos:[...(rec.documentos||[]),...add],historial:histAdd(rec,'Subió '+add.length+' documento(s): '+cat),actualizado:nowS()}))toast('Documento(s) guardado(s).');fi.value=''};
+  $('mbody').querySelectorAll('[data-deldoc]').forEach(b=>b.onclick=async()=>{const rec=S.col[coll][id];const d=[...(rec.documentos||[])];const x=d[b.dataset.deldoc];
+    if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Confirmar?';return}
+    d.splice(b.dataset.deldoc,1);if(await save(coll,id,{documentos:d,historial:histAdd(rec,'Quitó documento: '+x.nombre),actualizado:nowS()})){try{await S.assets.delete(x.id)}catch(e){}}})}
+const histHTML=rec=>rec.historial?.length?`<fieldset><legend>Historial</legend><div class="hist">${[...rec.historial].reverse().map(h=>`<div>${esc(new Date(h.at).toLocaleString('es-PR',{dateStyle:'medium',timeStyle:'short'}))} · <b>${esc(h.por)}</b> · ${esc(h.accion)}</div>`).join('')}</div></fieldset>`:'';
+
+/* editor de registro genérico (incidentes, fondos) */
+function recordModal(cfg,id){const isNew=!id;const ed=can(cfg.mod,'editar');let draft=null;
+  const get=()=>isNew?(draft||cfg.blank()):{...S.col[cfg.coll][id]};
+  const title=isNew?cfg.newTitle:cfg.title(S.col[cfg.coll][id]);
+  openModal({title,kind:cfg.coll,id,actions:ed?`<button class="pri sm" id="msave" type="button">${isNew?'Crear':'Guardar'}</button>${!isNew&&can(cfg.mod,'editar')&&S.me.rol==='admin'?'<button class="sm dan" id="mdel" type="button">Eliminar</button>':''}`:'',
+    draw(b){const rec=hotDraft&&hotDraft.kind===cfg.coll&&hotDraft.id===(id||null)?{...get(),...hotDraft.v}:get();hotDraft=null;
+      b.innerHTML=(cfg.top?cfg.top(rec):'')+cfg.groups.map(g=>`<fieldset><legend>${esc(g.l)}</legend><div class="fg">${g.f.map(f=>fieldHTML(f,rec,!ed)).join('')}</div></fieldset>`).join('')+'<div id="mval" class="val"></div>'+(isNew?docsHTML({},cfg.cats,ed,true):docsHTML(rec,cfg.cats,ed,false))+(isNew?'':histHTML(rec));
+      if(!isNew){bindDocs(cfg.coll,id);this._dk=JSON.stringify((rec.documentos||[]).map(d=>d.id))}const all=cfg.groups.flatMap(g=>g.f);
+      const live=()=>{const r=readForm(all,rec);all.filter(f=>f.calc).forEach(f=>{const el=$('f_'+f.k);if(el)el.innerHTML=f.calc(r)});if(cfg.check){const{e,w}=cfg.check(r);$('mval').innerHTML=e.map(x=>`<div class="msg err">${esc(x)}</div>`).join('')+w.map(x=>`<div class="msg" style="background:var(--ambbg);color:var(--amb)">${esc(x)}</div>`).join('')}
+        hotDraft={kind:cfg.coll,id:id||null,v:Object.fromEntries(all.filter(f=>!f.calc).map(f=>[f.k,r[f.k]]))}};
+      if(ed){b.addEventListener('input',e=>{if(e.target.closest('.fg')&&e.target.id?.startsWith('f_'))live()});b.addEventListener('change',e=>{if(e.target.id?.startsWith('f_'))live()});live()}
+      const sb=$('msave');if(sb)sb.onclick=async()=>{const r=readForm(all,rec);if(cfg.check){const{e}=cfg.check(r);if(e.length){toast('Corrija los errores marcados antes de guardar.');$('mval').scrollIntoView({behavior:'smooth',block:'center'});return}}
+        if(r.proyectoId&&cfg.coll==='fondos'){const p=S.col.proyectos[r.proyectoId];if(p)r.proyecto=p.etiqueta||p.nombre}
+        if(r.proyectoId&&cfg.coll==='incidentes'){const p=S.col.proyectos[r.proyectoId];if(p){r.lugar=p.nombre;if(!r.municipio)r.municipio=p.municipio}}
+        sb.disabled=true;
+        if(isNew){const nid=newId(cfg.coll[0]);r.num=nextNum(cfg.coll);r.documentos=[];r.creado=r.actualizado=nowS();r.creadoPor=S.me.id;r.historial=histAdd({},'Creó el registro');
+          if(await save(cfg.coll,nid,r,true)){toast('Registro creado. Ya puede subir documentos.');hotDraft=null;closeModal();recordModal(cfg,nid)}else sb.disabled=false}
+        else{const old=S.col[cfg.coll][id];const ch=diffLabels(all,old,r);if(!ch.length){toast('No hay cambios.');sb.disabled=false;return}
+          const up={};all.forEach(f=>{if(!f.calc)up[f.k]=r[f.k]});if(r.proyecto!=null)up.proyecto=r.proyecto;if(r.lugar!=null)up.lugar=r.lugar;
+          up.historial=histAdd(old,'Editó: '+ch.join(', '));up.actualizado=nowS();
+          if(await save(cfg.coll,id,up))toast('Cambios guardados.');sb.disabled=false;hotDraft=null}};
+      const db_=$('mdel');if(db_)db_.onclick=async()=>{if(!db_.dataset.sure){db_.dataset.sure=1;db_.textContent='¿Eliminar definitivamente?';return}if(await del(cfg.coll,id)){toast('Registro eliminado.');closeModal()}}},
+    refresh(){if(isNew)return;const r=S.col[cfg.coll][id];if(!r){closeModal();toast('Este registro fue eliminado por otro usuario.');return}
+      const k=JSON.stringify((r.documentos||[]).map(d=>d.id));if(this._dk==null)this._dk=k;else if(k!==this._dk){this._dk=k;const bx=$('docsbox');if(bx){bx.outerHTML=docsHTML(r,cfg.cats,ed,false);bindDocs(cfg.coll,id)}}}})}
+
+/* ---------- PIN ---------- */
+function openPin(forced){openModal({title:forced?'Cambie su PIN temporal':'Mi perfil',draw(b){
+  b.innerHTML=`${forced?'<div class="msg inf">Por seguridad, cambie el PIN temporal que le asignaron antes de continuar.</div>':''}
+  <div class="card"><b>${esc(S.me.nombre)}</b><div class="sub">Rol: ${esc(role()?.nombre||'—')} · Proyectos: ${myProj()?[...myProj()].map(pname).map(esc).join(', '):'todos'}</div></div>
+  <fieldset><legend>Cambiar PIN</legend><div class="fg"><div><label for="p0">PIN actual</label><input id="p0" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></div><div><label for="p1">PIN nuevo</label><input id="p1" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></div><div><label for="p2">Confirme el PIN nuevo</label><input id="p2" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></div></div>
+  <div id="pm" style="margin-top:10px"></div><button class="pri" id="psv" type="button" style="margin-top:10px">Guardar PIN</button></fieldset>`;
+  $('psv').onclick=async()=>{const[a,n,c]=['p0','p1','p2'].map(x=>$(x).value);const m=$('pm');const er=t=>{m.className='msg err';m.textContent=t};
+    if(await pinHash(S.me.id,a)!==S.me.pinHash)return er('El PIN actual no es correcto.');if(!/^\d{4}$/.test(n))return er('El PIN nuevo debe tener exactamente 4 dígitos.');
+    if(n!==c)return er('La confirmación no coincide.');if(n===a)return er('El PIN nuevo debe ser distinto al actual.');if(['0000','1111','1234','4321','2222','9999'].includes(n))return er('Escoja un PIN menos predecible.');
+    if(await save('usuarios',S.me.id,{pinHash:await pinHash(S.me.id,n),cambiarPin:false})){m.className='msg ok';m.textContent='PIN actualizado.';setTimeout(closeModal,900)}}}})}
+
+/* ================= VISTAS ================= */
+const V={};
+
+/* ---------- PANEL ---------- */
+V.panel={shell(m){m.innerHTML=`<div class="head"><div><h1 id="ph"></h1><p id="pp"></p></div></div><div class="kpis" id="pk"></div><div class="grid2"><div class="card"><h2>Alertas que requieren acción</h2><div class="alerts" id="pa"></div></div><div style="display:grid;gap:20px;align-content:start"><div class="card" id="pf"></div><div class="card" id="pi"></div></div></div>`},
+ body(){const T=vals(S.col.tareas).filter(t=>inScope(t.proyectoId)),I=vals(S.col.incidentes).filter(i=>inScope(i.proyectoId)),F=vals(S.col.fondos).filter(f=>inScope(f.proyectoId));
+  const k=[],al=[];
+  const h=new Date().getHours();$('ph').textContent=(h<12?'Buenos días':h<18?'Buenas tardes':'Buenas noches')+', '+S.me.nombre.split(' ')[0];
+  $('pp').textContent=new Date().toLocaleDateString('es-PR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  if(can('tareas')){const op=T.filter(t=>t.estado!=='Completada'),late=op.filter(tLate),mine=op.filter(t=>t.responsable===S.me.id);
+    k.push(['Mis tareas abiertas',mine.length,'go','tareas'],['Tareas vencidas',late.length,late.length?'al':'','tareas']);
+    late.forEach(t=>al.push({s:0,c:'r',m:'Tarea vencida',t:`${t.titulo} · ${pname(t.proyectoId)} · venció ${fd(t.fechaLimite)}`,go:()=>taskModal(t.id)}));
+    op.filter(t=>!tLate(t)&&t.fechaLimite&&days(t.fechaLimite)<=3).forEach(t=>al.push({s:2,c:'a',m:'Tarea por vencer',t:`${t.titulo} · ${pname(t.proyectoId)} · ${fd(t.fechaLimite)}`,go:()=>taskModal(t.id)}))}
+  if(can('incidentes')){const op=I.filter(iOpen);k.push(['Incidentes abiertos',op.length,'','incidentes'],['Sin # de caso del seguro',op.filter(i=>!i.numeroCaso).length,op.some(i=>!i.numeroCaso)?'wa':'','incidentes']);
+    op.forEach(i=>iAlerts(i).forEach(([c,m])=>al.push({s:c==='r'?0:1,c,m,t:`${i.perjudicado} · ${pname(i.proyectoId)||i.lugar}`,go:()=>recordModal(CFG_I,i.id)})))}
+  if(can('fondos')){const A={};F.forEach(f=>{const a=fAlert(f);A[a]=(A[a]||0)+1;
+      if(a==='VENCIDO'||a==='VENCE ≤30 DÍAS')al.push({s:a==='VENCIDO'?0:1,c:'r',m:'Fondos: '+a.toLowerCase(),t:`${f.proyecto} · ${f.descripcion} · límite ${fd(f.fechaLimite)}`,go:()=>recordModal(CFG_F,f.id)});
+      else if(a==='VENCE ≤60 DÍAS')al.push({s:2,c:'a',m:'Fondos: vence ≤60 días',t:`${f.proyecto} · ${f.descripcion}`,go:()=>recordModal(CFG_F,f.id)})});
+    const apr=F.reduce((s,f)=>s+(f.montoAprobado||0),0),bal=F.filter(f=>!F_CERR.includes(f.estatus)&&f.estatus!=='FONDOS EXPIRADOS').reduce((s,f)=>s+(fBal(f)||0),0);
+    k.push(['Fondos aprobados',moneyK(apr),'','fondos'],['Aprobado pendiente de adjudicar',moneyK(bal),'','fondos'],['Fondos vencidos o ≤30 días',(A['VENCIDO']||0)+(A['VENCE ≤30 DÍAS']||0),(A['VENCIDO']||A['VENCE ≤30 DÍAS'])?'al':'','fondos']);
+    const by={};F.forEach(f=>{by[f.estatus]=(by[f.estatus]||0)+(f.montoAprobado||f.montoSolicitado||0)});const mx=Math.max(1,...Object.values(by));
+    $('pf').innerHTML=`<h2>Fondos por estatus</h2><p class="sub" style="margin:-6px 0 8px">Monto aprobado (o solicitado si aún no se aprueba)</p>`+Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([s,v])=>`<div class="hb"><span>${esc(s)}</span><i style="width:${v/mx*100}%"></i><b>${moneyK(v)}</b></div>`).join('')}else $('pf').classList.add('hide');
+  if(can('incidentes')){const by={};I.forEach(i=>{const n=pname(i.proyectoId)||i.lugar||'—';by[n]=(by[n]||0)+1});const mx=Math.max(1,...Object.values(by));
+    $('pi').innerHTML=`<h2>Incidentes por proyecto</h2>`+Object.entries(by).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([s,v])=>`<div class="hb"><span>${esc(s)}</span><i class="g" style="width:${v/mx*100}%"></i><b>${v}</b></div>`).join('')}else $('pi').classList.add('hide');
+  $('pk').innerHTML=k.map(([l,v,c,go])=>`<div class="kpi ${c}" data-go="${go}" role="link" tabindex="0"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+  $('pk').querySelectorAll('[data-go]').forEach(e=>{const f=()=>location.hash=e.dataset.go;e.onclick=f;e.onkeydown=x=>{if(x.key==='Enter')f()}});
+  al.sort((a,b)=>a.s-b.s);S._al=al;
+  $('pa').innerHTML=al.length?al.slice(0,80).map((a,i)=>`<button type="button" data-a="${i}"><span class="chip ${a.c}">${esc(a.m)}</span><span>${esc(a.t)}</span></button>`).join('')+(al.length>80?`<p class="sub">y ${al.length-80} más…</p>`:''):'<div class="empty">No hay alertas pendientes.</div>';
+  $('pa').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>S._al[b.dataset.a].go())}};
+
+/* ---------- TAREAS ---------- */
+function taskModal(id,preset){const isNew=!id;const ed=can('tareas','editar');
+  const F=[{k:'titulo',l:'Título de la tarea',req:1,w:1},{k:'proyectoId',l:'Proyecto',t:'proj',req:1},{k:'responsable',l:'Responsable',t:'user'},{k:'prioridad',l:'Prioridad',t:'sel',o:T_PRI},{k:'estado',l:'Estado',t:'sel',o:T_EST},{k:'fechaInicio',l:'Fecha de inicio',t:'date'},{k:'fechaLimite',l:'Fecha límite',t:'date'},{k:'descripcion',l:'Descripción / instrucciones',t:'area',w:1}];
+  openModal({title:isNew?'Nueva tarea':'Tarea #'+(S.col.tareas[id]?.num||''),kind:'tareas',id,actions:ed?`<button class="pri sm" id="tsv" type="button">${isNew?'Crear tarea':'Guardar'}</button>${!isNew?'<button class="sm dan" id="tdl" type="button">Eliminar</button>':''}`:'',
+  draw(b){let rec=isNew?{titulo:'',proyectoId:preset?.p||S.f.t.p||'',responsable:'',prioridad:'Media',estado:'Pendiente',fechaInicio:todayISO(),fechaLimite:'',descripcion:''}:{...S.col.tareas[id]};
+    if(hotDraft&&hotDraft.kind==='tareas'&&hotDraft.id===(id||null)){rec={...rec,...hotDraft.v}}hotDraft=null;
+    b.innerHTML=`<fieldset><legend>Detalle</legend><div class="fg">${F.map(f=>fieldHTML(f,rec,!ed)).join('')}</div></fieldset><div id="tval"></div>`+
+      (isNew?'':`<fieldset><legend>Comentarios y seguimiento</legend><div id="tcm">${(rec.comentarios||[]).map(c=>`<div class="cm"><div class="sub">${esc(c.por)} · ${esc(new Date(c.at).toLocaleString('es-PR',{dateStyle:'medium',timeStyle:'short'}))}</div>${esc(c.texto)}</div>`).join('')||'<p class="sub">Sin comentarios.</p>'}</div>
+      ${can('tareas','editar')||rec.responsable===S.me.id?`<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><textarea id="tct" placeholder="Escriba un comentario o actualización…" style="flex:1 1 260px"></textarea><button class="sm" id="tca" type="button">Añadir comentario</button></div>`:''}</fieldset>`+histHTML(rec));
+    b.addEventListener('input',e=>{if(e.target.id?.startsWith('f_'))hotDraft={kind:'tareas',id:id||null,v:readForm(F,{})}});
+    const sv=$('tsv');if(sv)sv.onclick=async()=>{const r=readForm(F,rec);const tv=$('tval');if(!r.titulo||!r.proyectoId){tv.className='msg err';tv.textContent='El título y el proyecto son requeridos.';return}
+      if(r.fechaLimite&&r.fechaInicio&&r.fechaLimite<r.fechaInicio){tv.className='msg err';tv.textContent='La fecha límite no puede ser anterior a la fecha de inicio.';return}
+      sv.disabled=true;
+      if(isNew){const nid=newId('t');const d={...r,num:nextNum('tareas'),comentarios:[],creado:nowS(),actualizado:nowS(),creadoPor:S.me.id,historial:histAdd({},'Creó la tarea')};
+        if(await save('tareas',nid,d,true)){toast('Tarea creada.');hotDraft=null;closeModal()}else sv.disabled=false}
+      else{const old=S.col.tareas[id];const ch=diffLabels(F,old,r);if(!ch.length){toast('No hay cambios.');sv.disabled=false;return}
+        const up={};F.forEach(f=>up[f.k]=r[f.k]);if(r.estado==='Completada'&&old.estado!=='Completada')up.completada=nowS();
+        up.historial=histAdd(old,'Editó: '+ch.join(', '));up.actualizado=nowS();if(await save('tareas',id,up)){toast('Tarea guardada.');hotDraft=null}sv.disabled=false}};
+    const dl=$('tdl');if(dl)dl.onclick=async()=>{if(!dl.dataset.sure){dl.dataset.sure=1;dl.textContent='¿Eliminar definitivamente?';return}if(await del('tareas',id)){toast('Tarea eliminada.');closeModal()}};
+    const ca=$('tca');if(ca)ca.onclick=async()=>{const t=$('tct').value.trim();if(!t)return;const o=S.col.tareas[id];ca.disabled=true;
+      if(await save('tareas',id,{comentarios:[...(o.comentarios||[]),{at:nowS(),por:S.me.nombre,texto:t}].slice(-100),actualizado:nowS()})){$('tct').value='';S.modal.draw($('mbody'))}ca.disabled=false}},
+  refresh(){if(!isNew&&!S.col.tareas[id]){closeModal();toast('Esta tarea fue eliminada por otro usuario.')}}})}
+V.tareas={shell(m){const f=S.f.t;m.innerHTML=`<div class="head"><div><h1>Tareas por proyecto</h1><p>Asigne, siga y cierre tareas de cada residencial.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="sm" id="tx" type="button">Exportar CSV</button>${can('tareas','editar')?'<button class="gold" id="tn" type="button">+ Nueva tarea</button>':''}</div></div>
+  <div class="bar"><div><label for="tp">Proyecto</label><select id="tp">${projOpts(f.p)}</select></div><div><label for="te">Estado</label><select id="te">${opt(['Abiertas',...T_EST,'Vencidas'],f.e,'Todos')}</select></div><div><label for="tr">Responsable</label><select id="tr">${userOpts(f.r)}</select></div><div><label for="tq">Buscar</label><input id="tq" value="${esc(f.q)}" placeholder="Título o descripción"></div><div><label for="tv">Vista</label><select id="tv">${opt([['kan','Tablero'],['list','Lista']],f.v)}</select></div><label class="chk" style="flex:0 0 auto;margin-bottom:12px"><input type="checkbox" id="tm" ${f.mine?'checked':''}> Mis tareas</label></div><div id="tb"></div>`;
+  bindBar('t',[['tp','p'],['te','e'],['tr','r'],['tq','q'],['tv','v'],['tm','mine']]);const n=$('tn');if(n)n.onclick=()=>taskModal(null);
+  $('tx').onclick=()=>csv(this.rows().map(t=>({'#':t.num,'Título':t.titulo,'Proyecto':pname(t.proyectoId),'Responsable':uname(t.responsable),'Prioridad':t.prioridad,'Estado':t.estado,'Inicio':t.fechaInicio,'Fecha límite':t.fechaLimite,'Descripción':t.descripcion})),'tareas')},
+ rows(){const f=S.f.t,q=norm(f.q);return vals(S.col.tareas).filter(t=>inScope(t.proyectoId)&&(!f.p||t.proyectoId===f.p)&&(!f.r||t.responsable===f.r)&&(!f.mine||t.responsable===S.me.id)&&
+   (!f.e||(f.e==='Abiertas'?t.estado!=='Completada':f.e==='Vencidas'?tLate(t):t.estado===f.e))&&(!q||norm(t.titulo+' '+t.descripcion).includes(q)))
+   .sort((a,b)=>(a.fechaLimite||'9999').localeCompare(b.fechaLimite||'9999')||T_PRI.indexOf(a.prioridad)-T_PRI.indexOf(b.prioridad))},
+ body(){const R=this.rows(),f=S.f.t,el=$('tb');if(!el)return;
+  const due=t=>t.fechaLimite?`<span class="chip ${tLate(t)?'r':t.estado!=='Completada'&&days(t.fechaLimite)<=3?'a':''}">${tLate(t)?'Vencida · ':''}${esc(fd(t.fechaLimite))}</span>`:'';
+  const pc=p=>`<span class="chip ${p==='Alta'?'r':p==='Media'?'a':''}">${esc(p||'')}</span>`;
+  exportRows=R.map(t=>({'Título':t.titulo,'Proyecto':pname(t.proyectoId),'Responsable':uname(t.responsable),'Estado':t.estado,'Fecha límite':t.fechaLimite}));
+  if(!vals(S.col.tareas).length){el.innerHTML=`<div class="empty">Todavía no hay tareas. ${can('tareas','editar')?'Use “+ Nueva tarea” para asignar la primera.':''}</div>`;return}
+  if(f.v==='kan'){el.innerHTML=`<div class="kan">${T_EST.map(e=>{const L=R.filter(t=>t.estado===e);return`<div class="col"><h3>${esc(e)}<span class="chip">${L.length}</span></h3>${L.map(t=>`<div class="tk" data-t="${esc(t.id)}" tabindex="0"><b>${esc(t.titulo)}</b><div class="m">${esc(pname(t.proyectoId))}</div><div class="m">${pc(t.prioridad)}${due(t)}${t.responsable?`<span>${esc(uname(t.responsable))}</span>`:'<span>Sin asignar</span>'}${t.comentarios?.length?`<span>· ${t.comentarios.length} coment.</span>`:''}</div></div>`).join('')}</div>`}).join('')}</div>`}
+  else el.innerHTML=R.length?`<div class="scroll"><table class="stack" id="tbl"><thead><tr><th>#</th><th>Tarea</th><th>Proyecto</th><th>Responsable</th><th>Prioridad</th><th>Estado</th><th>Fecha límite</th></tr></thead><tbody>${R.map(t=>`<tr class="row" data-t="${esc(t.id)}" tabindex="0"><td>${esc(t.num)}</td><td><b>${esc(t.titulo)}</b></td><td>${esc(pname(t.proyectoId))}</td><td>${esc(uname(t.responsable)||'Sin asignar')}</td><td>${pc(t.prioridad)}</td><td>${esc(t.estado)}</td><td>${due(t)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Ninguna tarea coincide con los filtros.</div>';
+  el.querySelectorAll('[data-t]').forEach(x=>{x.onclick=()=>taskModal(x.dataset.t);x.onkeydown=e=>{if(e.key==='Enter')taskModal(x.dataset.t)}})}};
+
+/* ---------- INCIDENTES ---------- */
+const CFG_I={coll:'incidentes',mod:'incidentes',newTitle:'Nuevo incidente / reclamación',cats:DOC_CAT_I,title:r=>'Incidente #'+(r?.num||'')+' · '+(r?.perjudicado||''),
+ blank:()=>({fechaIncidente:todayISO(),perjudicado:'',proyectoId:S.f.i.p||'',apt:'',municipio:'',tipo:'',descripcion:'',fechaAVP:'',fechaAseguradora:'',aseguradora:'Multinational',numeroCaso:'',otrasNotificaciones:'',estatus:'Recibido',montoReclamado:null,montoPagado:null,comentarios:''}),
+ top:r=>{const st=[['Incidente',!!r.fechaIncidente],['Notificado AVP',!!r.fechaAVP],['Sometido al seguro',!!r.fechaAseguradora],['# caso recibido',!!r.numeroCaso],['Cerrado',I_CERR.includes(r.estatus)]];
+   const a=iAlerts(r);return`<div><div class="steps">${st.map(([l,d])=>`<span class="${d?'dn':''}">${d?'✓ ':''}${esc(l)}</span>`).join('')}</div>${a.length?`<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">${a.map(([c,m])=>`<span class="chip ${c}">${esc(m)}</span>`).join('')}</div>`:''}</div>`},
+ groups:[{l:'Datos del incidente',f:[{k:'fechaIncidente',l:'Fecha del incidente',t:'date'},{k:'perjudicado',l:'Nombre del perjudicado',req:1},{k:'proyectoId',l:'Lugar del incidente (proyecto)',t:'proj',req:1},{k:'apt',l:'Edificio / apartamento'},{k:'municipio',l:'Municipio'},{k:'tipo',l:'Tipo de incidente',t:'sel',o:I_TIPO},{k:'descripcion',l:'Breve descripción de daños',t:'area',w:1,req:1}]},
+  {l:'Notificaciones y reclamación',f:[{k:'fechaAVP',l:'Fecha reportado a AVP',t:'date'},{k:'fechaAseguradora',l:'Fecha reportado a aseguradora',t:'date'},{k:'aseguradora',l:'Aseguradora'},{k:'numeroCaso',l:'Número de caso / reclamación'},{k:'otrasNotificaciones',l:'Otras notificaciones (policía, administración, etc.)',w:1}]},
+  {l:'Estatus',f:[{k:'estatus',l:'Estatus del caso',t:'sel',o:I_EST},{k:'montoReclamado',l:'Monto reclamado',t:'money'},{k:'montoPagado',l:'Monto pagado por el seguro',t:'money'},{k:'comentarios',l:'Estatus / comentarios',t:'area',w:1}]}],
+ check:r=>{const e=[],w=[];if(!r.perjudicado)e.push('Escriba el nombre del perjudicado.');if(!r.proyectoId)e.push('Seleccione el lugar del incidente.');if(!r.descripcion)e.push('Escriba la descripción de daños.');
+   if(r.fechaAVP&&r.fechaIncidente&&r.fechaAVP<r.fechaIncidente)e.push('La notificación a AVP no puede ser anterior al incidente.');
+   if(r.fechaAseguradora&&r.fechaIncidente&&r.fechaAseguradora<r.fechaIncidente)e.push('La notificación a la aseguradora no puede ser anterior al incidente.');
+   if(r.fechaIncidente&&r.fechaIncidente>todayISO())e.push('La fecha del incidente no puede ser futura.');
+   if(['Sometido a aseguradora','Reclamación abierta','En ajuste / evaluación','Pagado / resuelto','Denegado'].includes(r.estatus)&&!r.fechaAseguradora)e.push(`El estatus “${r.estatus}” requiere la fecha en que se reportó a la aseguradora.`);
+   if(['Reclamación abierta','En ajuste / evaluación','Pagado / resuelto','Denegado'].includes(r.estatus)&&!r.numeroCaso)w.push('No hay número de caso / reclamación.');
+   if(r.estatus==='Pagado / resuelto'&&r.montoPagado==null)w.push('Indique el monto pagado por el seguro.');
+   if(r.estatus==='Recibido'&&r.fechaAVP)w.push('Ya hay fecha de notificación a AVP: considere cambiar el estatus.');
+   return{e,w}}};
+V.incidentes={shell(m){const f=S.f.i;m.innerHTML=`<div class="head"><div><h1>Incidentes y reclamaciones al seguro</h1><p>Registro, notificaciones a AVP y a la aseguradora, número de caso, documentos y estatus.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="sm" id="ix" type="button">Exportar CSV</button>${can('incidentes','editar')?'<button class="gold" id="in" type="button">+ Nuevo incidente</button>':''}</div></div>
+  <div class="kpis" id="ik"></div><div class="bar"><div><label for="ip">Proyecto</label><select id="ip">${projOpts(f.p)}</select></div><div><label for="ie">Estatus</label><select id="ie">${opt(['Abiertos','Cerrados',...I_EST],f.e,'Todos')}</select></div><div><label for="ia">Alerta</label><select id="ia">${opt(['Con alertas','Sin notificar a AVP','Sin número de caso','Sin documentos'],f.a,'Todas')}</select></div><div><label for="iq">Buscar</label><input id="iq" value="${esc(f.q)}" placeholder="Nombre, apto., # caso…"></div></div><div id="ib"></div>`;
+  bindBar('i',[['ip','p'],['ie','e'],['ia','a'],['iq','q']]);const n=$('in');if(n)n.onclick=()=>recordModal(CFG_I,null);
+  $('ix').onclick=()=>csv(this.rows().map(i=>({'#':i.num,'Fecha incidente':i.fechaIncidente,'Nombre perjudicado':i.perjudicado,'Lugar incidente':pname(i.proyectoId)||i.lugar,'Apt':i.apt,'Municipio':i.municipio,'Tipo':i.tipo,'Breve descripción daños':i.descripcion,'Reportado a AVP':i.fechaAVP,'Reportado a aseguradora':i.fechaAseguradora,'Aseguradora':i.aseguradora,'Número caso/reclamación':i.numeroCaso,'Estatus':i.estatus,'Monto reclamado':i.montoReclamado,'Monto pagado':i.montoPagado,'Comentarios':i.comentarios,'Documentos':(i.documentos||[]).length})),'incidentes-reclamaciones')},
+ rows(){const f=S.f.i,q=norm(f.q);return vals(S.col.incidentes).filter(i=>inScope(i.proyectoId)&&(!f.p||i.proyectoId===f.p)&&
+   (!f.e||(f.e==='Abiertos'?iOpen(i):f.e==='Cerrados'?!iOpen(i):i.estatus===f.e))&&
+   (!f.a||(f.a==='Con alertas'?iAlerts(i).length:f.a==='Sin notificar a AVP'?!i.fechaAVP:f.a==='Sin número de caso'?!i.numeroCaso:!(i.documentos||[]).length))&&
+   (!q||norm([i.perjudicado,i.apt,i.numeroCaso,i.descripcion,i.lugar,i.comentarios].join(' ')).includes(q))).sort((a,b)=>(b.fechaIncidente||'').localeCompare(a.fechaIncidente||'')||b.num-a.num)},
+ body(){const all=vals(S.col.incidentes).filter(i=>inScope(i.proyectoId)),R=this.rows(),el=$('ib');if(!el)return;const op=all.filter(iOpen);const y=String(new Date().getFullYear());
+  $('ik').innerHTML=[['Total registrados',all.length,''],['Abiertos',op.length,''],['Con alertas',op.filter(i=>iAlerts(i).length).length,'al'],['Sin # de caso',op.filter(i=>!i.numeroCaso).length,'wa'],['Incidentes en '+y,all.filter(i=>(i.fechaIncidente||'').startsWith(y)).length,'go']].map(([l,v,c])=>`<div class="kpi ${c}"><b>${v}</b><span>${esc(l)}</span></div>`).join('');
+  exportRows=R.map(i=>({'Fecha':i.fechaIncidente,'Perjudicado':i.perjudicado,'Proyecto':pname(i.proyectoId)||i.lugar,'Apt':i.apt,'Descripción':i.descripcion,'AVP':i.fechaAVP,'Aseguradora':i.fechaAseguradora,'# caso':i.numeroCaso,'Estatus':i.estatus}));
+  const nt=d=>d?`<span class="chip g">✓ ${esc(fd(d))}</span>`:'<span class="chip r">Pendiente</span>';
+  el.innerHTML=R.length?`<p class="sub">${R.length} de ${all.length} registros</p><div class="scroll"><table class="stack" id="tbl"><thead><tr><th>#</th><th>Fecha</th><th>Perjudicado</th><th>Lugar / apt.</th><th>Descripción</th><th>AVP</th><th>Aseguradora</th><th># caso</th><th>Estatus</th><th>Docs</th></tr></thead><tbody>${R.map(i=>{const a=iAlerts(i);return`<tr class="row" data-i="${esc(i.id)}" tabindex="0"><td>${esc(i.num)}</td><td style="white-space:nowrap">${esc(fd(i.fechaIncidente))}</td><td><b>${esc(i.perjudicado)}</b></td><td>${esc(pname(i.proyectoId)||i.lugar)}<div class="sub">${esc(i.apt)}</div></td><td>${esc(i.descripcion)}${a.map(([c,m])=>` <span class="chip ${c}">${esc(m)}</span>`).join('')}</td><td>${nt(i.fechaAVP)}</td><td>${nt(i.fechaAseguradora)}</td><td>${i.numeroCaso?esc(i.numeroCaso):'<span class="chip a">Sin #</span>'}</td><td><span class="chip ${iOpen(i)?'b':'g'}">${esc(i.estatus)}</span></td><td class="n">${(i.documentos||[]).length||''}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Ningún incidente coincide con los filtros.</div>';
+  el.querySelectorAll('[data-i]').forEach(x=>{x.onclick=()=>recordModal(CFG_I,x.dataset.i);x.onkeydown=e=>{if(e.key==='Enter')recordModal(CFG_I,x.dataset.i)}})}};
+
+/* ---------- FONDOS ---------- */
+const alertChip=a=>`<span class="chip ${ALC[a]||''}">${esc(a)}</span>`;
+const CFG_F={coll:'fondos',mod:'fondos',newTitle:'Nueva solicitud de fondos',cats:DOC_CAT_F,title:r=>'Fondos #'+(r?.num||'')+' · '+(r?.proyecto||''),
+ blank:()=>({estatus:'PENDIENTE SOMETER',fechaSolicitud:todayISO(),proyectoId:S.f.f.p||'',montoSolicitado:null,descripcion:'',fechaCarta:'',montoAprobado:null,contratoYardi:'',fechaLimite:'',presupuesto:'',descripcionFondo:'',copiaContratoAVP:'',subastaInformal:'',estatusPliegos:'',fechaAdjudicacion:'',contratista:'',montoAdjudicado:null,fechaNTP:'',comentarios:''}),
+ top:r=>{const a=fAlert(r),d=days(r.fechaLimite);return`<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${alertChip(a)}${d!=null&&!['CERRADO','ADJUDICADO'].includes(a)?`<span class="sub">${d<0?'Venció hace '+(-d)+' días':'Faltan '+d+' días para la fecha límite'}</span>`:''}</div>`},
+ groups:[{l:'Solicitud de fondos',f:[{k:'estatus',l:'Estatus',t:'sel',o:F_EST,req:1},{k:'fechaSolicitud',l:'Fecha solicitud de fondos',t:'date'},{k:'proyectoId',l:'Proyecto',t:'proj',req:1},{k:'montoSolicitado',l:'Cantidad de fondos solicitados',t:'money',req:1},{k:'descripcion',l:'Descripción',t:'area',w:1,req:1}]},
+  {l:'Aprobación AVP',f:[{k:'fechaCarta',l:'Fecha carta aprobación de fondos',t:'date'},{k:'montoAprobado',l:'Cantidad de fondos aprobados',t:'money'},{k:'_dif',l:'Diferencia solicitado vs. aprobado',calc:r=>money(fDif(r))},{k:'contratoYardi',l:'Contrato Yardi'},{k:'fechaLimite',l:'Fecha límite para contratación',t:'date'},{k:'presupuesto',l:'Presupuesto / fondo'},{k:'descripcionFondo',l:'Descripción del fondo',w:1}]},
+  {l:'Proceso de adjudicación / construcción',f:[{k:'copiaContratoAVP',l:'Envío copia del contrato a AVP'},{k:'subastaInformal',l:'Núm. subasta informal'},{k:'estatusPliegos',l:'Estatus pliegos (si aplica)'},{k:'fechaAdjudicacion',l:'Fecha de adjudicación',t:'date'},{k:'contratista',l:'Contratista / suplidor adjudicado'},{k:'montoAdjudicado',l:'Cantidad adjudicada',t:'money'},{k:'_bal',l:'Balance aprobado vs. adjudicado',calc:r=>money(fBal(r))},{k:'_pct',l:'% fondos adjudicados',calc:r=>{const p=fPct(r);return p==null?'—':(p*100).toFixed(1)+'%'}},{k:'_dias',l:'Días para fecha límite',calc:r=>{const d=days(r.fechaLimite);return d==null?'—':String(d)}},{k:'_al',l:'Alerta de contratación',calc:r=>alertChip(fAlert(r))},{k:'fechaNTP',l:'Fecha NTP',t:'date'},{k:'comentarios',l:'Comentarios / resumen estatus del proyecto',t:'area',w:1}]}],
+ check:fCheck};
+V.fondos={shell(m){const f=S.f.f;m.innerHTML=`<div class="head"><div><h1>Registro de asignación de fondos</h1><p>Control de solicitudes, aprobaciones de AVP, adjudicaciones y alertas de contratación por proyecto.</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="sm" id="fx" type="button">Exportar CSV</button>${can('fondos','editar')?'<button class="gold" id="fn" type="button">+ Nueva solicitud</button>':''}</div></div>
+  <div class="kpis" id="fk"></div><div class="bar"><div><label for="fp">Proyecto</label><select id="fp">${projOpts(f.p)}</select></div><div><label for="fe">Estatus</label><select id="fe">${opt(F_EST,f.e,'Todos')}</select></div><div><label for="fa">Alerta de contratación</label><select id="fa">${opt([...Object.keys(ALC),'DATOS INCOMPLETOS'],f.a,'Todas')}</select></div><div><label for="fq">Buscar</label><input id="fq" value="${esc(f.q)}" placeholder="Descripción, Yardi, contratista…"></div></div><div id="fb"></div>`;
+  bindBar('f',[['fp','p'],['fe','e'],['fa','a'],['fq','q']]);const n=$('fn');if(n)n.onclick=()=>recordModal(CFG_F,null);
+  $('fx').onclick=()=>csv(this.rows().map(x=>({'Estatus':x.estatus,'Fecha solicitud fondos':x.fechaSolicitud,'Proyecto':x.proyecto,'Cantidad fondos solicitados':x.montoSolicitado,'Descripción':x.descripcion,'Fecha carta aprobación fondos':x.fechaCarta,'Cantidad fondos aprobados':x.montoAprobado,'Diferencia solicitado vs. aprobado':fDif(x),'Contrato Yardi':x.contratoYardi,'Fecha límite para contratación':x.fechaLimite,'Presupuesto / fondo':x.presupuesto,'Descripción del fondo':x.descripcionFondo,'Envío copia del contrato a AVP':x.copiaContratoAVP,'Núm. subasta informal':x.subastaInformal,'Estatus pliegos':x.estatusPliegos,'Fecha adjudicación':x.fechaAdjudicacion,'Contratista / suplidor adjudicado':x.contratista,'Cantidad adjudicada':x.montoAdjudicado,'Balance aprobado vs. adjudicado':fBal(x),'Fecha NTP':x.fechaNTP,'Comentarios':x.comentarios,'Días para fecha límite':days(x.fechaLimite),'Alerta de contratación':fAlert(x),'% fondos adjudicados':fPct(x)==null?'':(fPct(x)*100).toFixed(1)+'%'})),'asignacion-fondos')},
+ rows(){const f=S.f.f,q=norm(f.q);return vals(S.col.fondos).filter(x=>inScope(x.proyectoId)&&(!f.p||x.proyectoId===f.p)&&(!f.e||x.estatus===f.e)&&
+   (!f.a||(f.a==='DATOS INCOMPLETOS'?fCheck(x).e.length:fAlert(x)===f.a))&&(!q||norm([x.descripcion,x.proyecto,x.contratoYardi,x.contratista,x.comentarios,x.presupuesto].join(' ')).includes(q)))
+   .sort((a,b)=>{const o=['VENCIDO','VENCE ≤30 DÍAS','VENCE ≤60 DÍAS','PENDIENTE APROBACIÓN','EN TÉRMINO','SIN FECHA LÍMITE','ADJUDICADO','FONDOS EXPIRADOS','CERRADO'];return o.indexOf(fAlert(a))-o.indexOf(fAlert(b))||(a.fechaLimite||'9').localeCompare(b.fechaLimite||'9')})},
+ body(){const all=vals(S.col.fondos).filter(x=>inScope(x.proyectoId)),R=this.rows(),el=$('fb');if(!el)return;const sum=(L,fn)=>L.reduce((s,x)=>s+(fn(x)||0),0);const cnt=a=>all.filter(x=>fAlert(x)===a).length;
+  $('fk').innerHTML=[['Solicitudes registradas',all.length,'',''],['Fondos solicitados',moneyK(sum(all,x=>x.montoSolicitado)),'',''],['Fondos aprobados',moneyK(sum(all,x=>x.montoAprobado)),'go',''],['Cantidad adjudicada',moneyK(sum(all,x=>x.montoAdjudicado)),'',''],
+    ['Vencidos',cnt('VENCIDO'),cnt('VENCIDO')?'al':'','VENCIDO'],['Vencen ≤30 días',cnt('VENCE ≤30 DÍAS'),cnt('VENCE ≤30 DÍAS')?'al':'','VENCE ≤30 DÍAS'],['Vencen ≤60 días',cnt('VENCE ≤60 DÍAS'),cnt('VENCE ≤60 DÍAS')?'wa':'','VENCE ≤60 DÍAS'],['Pendientes de aprobación',cnt('PENDIENTE APROBACIÓN'),'','PENDIENTE APROBACIÓN'],['Datos incompletos',all.filter(x=>fCheck(x).e.length).length,'wa','DATOS INCOMPLETOS']]
+    .map(([l,v,c,a])=>`<div class="kpi ${c}" ${a?`data-fa="${esc(a)}" role="button" tabindex="0"`:''}><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+  $('fk').querySelectorAll('[data-fa]').forEach(k=>k.onclick=()=>{S.f.f.a=S.f.f.a===k.dataset.fa?'':k.dataset.fa;$('fa').value=S.f.f.a;drawContent()});
+  exportRows=R.map(x=>({'Estatus':x.estatus,'Proyecto':x.proyecto,'Descripción':x.descripcion,'Aprobado':x.montoAprobado,'Fecha límite':x.fechaLimite,'Alerta':fAlert(x)}));
+  el.innerHTML=R.length?`<p class="sub">${R.length} de ${all.length} registros · ordenados por urgencia</p><div class="scroll"><table class="stack" id="tbl"><thead><tr><th>Alerta</th><th>Estatus</th><th>Proyecto</th><th>Descripción</th><th>Solicitado</th><th>Aprobado</th><th>Adjudicado</th><th>Balance</th><th>Fecha límite</th><th>Días</th><th>% adj.</th></tr></thead><tbody>${R.map(x=>{const d=days(x.fechaLimite),p=fPct(x),inc=fCheck(x).e.length;return`<tr class="row" data-f="${esc(x.id)}" tabindex="0"><td>${alertChip(fAlert(x))}${inc?' <span class="chip a">Incompleto</span>':''}</td><td style="font-size:12px;font-weight:700">${esc(x.estatus)}</td><td>${esc(x.proyecto)}</td><td>${esc(x.descripcion)}</td><td class="n">${money(x.montoSolicitado)}</td><td class="n">${money(x.montoAprobado)}</td><td class="n">${money(x.montoAdjudicado)}</td><td class="n">${money(fBal(x))}</td><td style="white-space:nowrap">${esc(fd(x.fechaLimite))}</td><td class="n">${d==null?'':d}</td><td class="n">${p==null?'':(p*100).toFixed(0)+'%'}</td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Ningún registro coincide con los filtros.</div>';
+  el.querySelectorAll('[data-f]').forEach(x=>{x.onclick=()=>recordModal(CFG_F,x.dataset.f);x.onkeydown=e=>{if(e.key==='Enter')recordModal(CFG_F,x.dataset.f)}})}};
+
+/* ---------- PROYECTOS ---------- */
+const PF=[{k:'nombre',l:'Nombre del proyecto',req:1},{k:'municipio',l:'Municipio'},{k:'rq',l:'Número RQ'},{k:'amp',l:'Número AMP'},{k:'telefonos',l:'Teléfonos'},{k:'email',l:'Email del proyecto'},{k:'etiqueta',l:'Etiqueta en registro de fondos'},{k:'tipo',l:'Tipo',t:'sel',o:['Residencial','Operaciones','Oficina de área','Otro']}];
+function projModal(id){const isNew=!id;const ed=can('proyectos','editar');openModal({title:isNew?'Nuevo proyecto':'Editar proyecto',actions:ed?'<button class="pri sm" id="psave" type="button">Guardar</button>':'',draw(b){const rec=isNew?{tipo:'Residencial'}:{...S.col.proyectos[id]};
+  b.innerHTML=`<fieldset><legend>Información del proyecto</legend><div class="fg">${PF.map(f=>fieldHTML(f,rec,!ed)).join('')}</div></fieldset><div id="pv"></div>`;
+  const s=$('psave');if(s)s.onclick=async()=>{const r=readForm(PF,rec);if(!r.nombre){$('pv').className='msg err';$('pv').textContent='El nombre es requerido.';return}
+    if(isNew){r.num=nextNum('proyectos');if(!r.etiqueta)r.etiqueta=r.nombre}if(await save('proyectos',isNew?newId('p'):id,r,isNew)){toast('Proyecto guardado.');closeModal()}}}})}
+V.proyectos={shell(m){m.innerHTML=`<div id="pvw"></div>`},
+ body(){const el=$('pvw');if(!el)return;const T=vals(S.col.tareas),I=vals(S.col.incidentes),F=vals(S.col.fondos);
+  if(S.pid&&S.col.proyectos[S.pid]){const p={id:S.pid,...S.col.proyectos[S.pid]};const t=T.filter(x=>x.proyectoId===p.id),i=I.filter(x=>x.proyectoId===p.id),f=F.filter(x=>x.proyectoId===p.id);
+    el.innerHTML=`<button class="sm" id="pbk" type="button">← Todos los proyectos</button><div class="head" style="margin-top:12px"><div><h1>${esc(p.nombre)}</h1><p>${esc([p.municipio,p.rq,p.amp&&('AMP '+p.amp)].filter(Boolean).join(' · '))}</p><p>${esc(p.telefonos||'')} ${p.email?'· '+esc(p.email):''}</p></div><div style="display:flex;gap:8px;flex-wrap:wrap">${can('proyectos','editar')?'<button class="sm" id="ped" type="button">Editar información</button>':''}${can('tareas','editar')?'<button class="gold sm" id="pnt" type="button">+ Tarea para este proyecto</button>':''}</div></div>
+    <div class="kpis">${can('tareas')?`<div class="kpi go"><b>${t.filter(x=>x.estado!=='Completada').length}</b><span>Tareas abiertas</span></div>`:''}${can('incidentes')?`<div class="kpi"><b>${i.filter(iOpen).length}</b><span>Incidentes abiertos</span></div>`:''}${can('fondos')?`<div class="kpi"><b>${moneyK(f.reduce((s,x)=>s+(x.montoAprobado||0),0))}</b><span>Fondos aprobados</span></div><div class="kpi ${f.some(x=>['VENCIDO','VENCE ≤30 DÍAS'].includes(fAlert(x)))?'al':''}"><b>${f.filter(x=>['VENCIDO','VENCE ≤30 DÍAS'].includes(fAlert(x))).length}</b><span>Fondos vencidos o ≤30 días</span></div>`:''}</div>
+    <div style="display:grid;gap:20px">${can('tareas')?`<div class="card"><h2>Tareas</h2>${t.length?`<div class="scroll"><table class="stack"><thead><tr><th>Tarea</th><th>Responsable</th><th>Estado</th><th>Fecha límite</th></tr></thead><tbody>${t.sort((a,b)=>(a.fechaLimite||'9').localeCompare(b.fechaLimite||'9')).map(x=>`<tr class="row" data-t="${esc(x.id)}"><td><b>${esc(x.titulo)}</b></td><td>${esc(uname(x.responsable)||'Sin asignar')}</td><td>${esc(x.estado)}</td><td>${tLate(x)?'<span class="chip r">Vencida</span> ':''}${esc(fd(x.fechaLimite))}</td></tr>`).join('')}</tbody></table></div>`:'<p class="sub">Sin tareas.</p>'}</div>`:''}
+    ${can('incidentes')?`<div class="card"><h2>Incidentes y reclamaciones (${i.length})</h2>${i.length?`<div class="scroll"><table class="stack"><thead><tr><th>Fecha</th><th>Perjudicado</th><th>Descripción</th><th># caso</th><th>Estatus</th></tr></thead><tbody>${i.sort((a,b)=>(b.fechaIncidente||'').localeCompare(a.fechaIncidente||'')).map(x=>`<tr class="row" data-i="${esc(x.id)}"><td style="white-space:nowrap">${esc(fd(x.fechaIncidente))}</td><td>${esc(x.perjudicado)}</td><td>${esc(x.descripcion)}</td><td>${esc(x.numeroCaso||'—')}</td><td>${esc(x.estatus)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="sub">Sin incidentes.</p>'}</div>`:''}
+    ${can('fondos')?`<div class="card"><h2>Asignación de fondos (${f.length})</h2>${f.length?`<div class="scroll"><table class="stack"><thead><tr><th>Alerta</th><th>Estatus</th><th>Descripción</th><th>Aprobado</th><th>Fecha límite</th></tr></thead><tbody>${f.map(x=>`<tr class="row" data-f="${esc(x.id)}"><td>${alertChip(fAlert(x))}</td><td style="font-size:12px;font-weight:700">${esc(x.estatus)}</td><td>${esc(x.descripcion)}</td><td class="n">${money(x.montoAprobado)}</td><td>${esc(fd(x.fechaLimite))}</td></tr>`).join('')}</tbody></table></div>`:'<p class="sub">Sin registros de fondos.</p>'}</div>`:''}</div>`;
+    $('pbk').onclick=()=>{S.pid=null;drawContent();scrollTo(0,0)};const e=$('ped');if(e)e.onclick=()=>projModal(p.id);const n=$('pnt');if(n)n.onclick=()=>taskModal(null,{p:p.id});
+    el.querySelectorAll('[data-t]').forEach(x=>x.onclick=()=>taskModal(x.dataset.t));el.querySelectorAll('[data-i]').forEach(x=>x.onclick=()=>recordModal(CFG_I,x.dataset.i));el.querySelectorAll('[data-f]').forEach(x=>x.onclick=()=>recordModal(CFG_F,x.dataset.f));return}
+  const P=projList();
+  el.innerHTML=`<div class="head"><div><h1>Proyectos del Área 12</h1><p>${P.length} proyectos · seleccione uno para ver sus tareas, incidentes y fondos.</p></div>${can('proyectos','editar')?'<button class="gold" id="pnew" type="button">+ Nuevo proyecto</button>':''}</div>
+  <div class="pg">${P.map(p=>{const t=T.filter(x=>x.proyectoId===p.id&&x.estado!=='Completada').length,i=I.filter(x=>x.proyectoId===p.id&&iOpen(x)).length,fa=F.filter(x=>x.proyectoId===p.id&&['VENCIDO','VENCE ≤30 DÍAS'].includes(fAlert(x))).length;
+    return`<div class="pc" data-p="${esc(p.id)}" tabindex="0" role="button"><span class="sub">${esc(p.municipio||p.tipo||'')}${p.rq?' · '+esc(p.rq):''}</span><h3>${esc(p.nombre)}</h3><span class="sub">${esc(p.telefonos||'')}</span><div class="c">${can('tareas')?`<span class="chip ${t?'b':''}">${t} tareas</span>`:''}${can('incidentes')?`<span class="chip ${i?'a':''}">${i} incidentes abiertos</span>`:''}${can('fondos')&&fa?`<span class="chip r">${fa} fondos por vencer</span>`:''}</div></div>`}).join('')}</div>`;
+  const nw=$('pnew');if(nw)nw.onclick=()=>projModal(null);
+  el.querySelectorAll('[data-p]').forEach(x=>{const go=()=>{S.pid=x.dataset.p;drawContent();scrollTo(0,0)};x.onclick=go;x.onkeydown=e=>{if(e.key==='Enter')go()}})}};
+
+/* ---------- USUARIOS Y ROLES ---------- */
+function userModal(id){const isNew=!id;openModal({title:isNew?'Nuevo usuario':'Editar usuario',actions:'<button class="pri sm" id="usv" type="button">Guardar</button>'+(!isNew&&id!==S.me.id?'<button class="sm dan" id="udl" type="button">Eliminar</button>':''),draw(b){
+  const u=isNew?{nombre:'',email:'',rol:'consulta',proyectos:[],activo:true}:{...S.col.usuarios[id]};const R=vals(S.col.roles).sort((a,b)=>(a.orden||9)-(b.orden||9));
+  b.innerHTML=`<fieldset><legend>Datos del usuario</legend><div class="fg"><div><label for="un">Nombre completo *</label><input id="un" value="${esc(u.nombre)}"></div><div><label for="ue">Email (opcional)</label><input id="ue" type="email" value="${esc(u.email)}"></div><div><label for="ur">Rol *</label><select id="ur">${opt(R.map(r=>[r.id,r.nombre]),u.rol)}</select></div><div><label for="up">${isNew?'PIN inicial (4 dígitos) *':'Nuevo PIN (dejar vacío para no cambiar)'}</label><input id="up" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></div><label class="chk"><input type="checkbox" id="ua" ${u.activo!==false?'checked':''}> Usuario activo</label></div></fieldset>
+  <fieldset><legend>Proyectos asignados</legend><p class="sub" style="margin-top:0">Sin selección = acceso a todos los proyectos. Si marca algunos, el usuario solo verá tareas, incidentes y fondos de esos proyectos.</p><div class="fg">${vals(S.col.proyectos).sort((a,b)=>(a.num||99)-(b.num||99)).map(p=>`<label class="chk"><input type="checkbox" class="upj" value="${esc(p.id)}" ${(u.proyectos||[]).includes(p.id)?'checked':''}> ${esc(p.nombre)}</label>`).join('')}</div></fieldset><div id="uv"></div>`;
+  $('usv').onclick=async()=>{const v=$('uv');const er=t=>{v.className='msg err';v.textContent=t};const n=$('un').value.trim(),pin=$('up').value,rol=$('ur').value,act=$('ua').checked;
+    if(!n)return er('Escriba el nombre.');if(isNew&&!/^\d{4}$/.test(pin))return er('El PIN inicial debe tener 4 dígitos.');if(!isNew&&pin&&!/^\d{4}$/.test(pin))return er('El PIN debe tener 4 dígitos.');
+    if(vals(S.col.usuarios).some(x=>x.id!==id&&norm(x.nombre)===norm(n)))return er('Ya existe un usuario con ese nombre.');
+    const admins=vals(S.col.usuarios).filter(x=>x.rol==='admin'&&x.activo!==false&&x.id!==id);if(!isNew&&S.col.usuarios[id].rol==='admin'&&(rol!=='admin'||!act)&&!admins.length)return er('Debe quedar al menos un administrador activo.');
+    if(id===S.me.id&&!act)return er('No puede desactivar su propio usuario.');
+    const uid=isNew?newId('u'):id;const d={nombre:n,email:$('ue').value.trim(),rol,activo:act,proyectos:[...b.querySelectorAll('.upj:checked')].map(x=>x.value)};
+    if(pin){d.pinHash=await pinHash(uid,pin);d.cambiarPin=true}if(isNew)d.creado=nowS();
+    if(await save('usuarios',uid,d,isNew)){toast(isNew?'Usuario creado. Entregue el PIN inicial; se le pedirá cambiarlo al entrar.':'Usuario actualizado.',4500);closeModal()}};
+  const dl=$('udl');if(dl)dl.onclick=async()=>{if(S.col.usuarios[id].rol==='admin'&&!vals(S.col.usuarios).some(x=>x.rol==='admin'&&x.activo!==false&&x.id!==id))return toast('Debe quedar al menos un administrador.');
+    if(!dl.dataset.sure){dl.dataset.sure=1;dl.textContent='¿Eliminar? (mejor desactivar)';return}if(await del('usuarios',id)){toast('Usuario eliminado.');closeModal()}}}})}
+V.usuarios={shell(m){m.innerHTML=`<div class="head"><div><h1>Usuarios y roles</h1><p>Cree usuarios con PIN de 4 dígitos y defina qué puede ver o editar cada rol.</p></div>${can('usuarios','editar')?'<div style="display:flex;gap:8px"><button class="sm" id="rnew" type="button">+ Nuevo rol</button><button class="gold" id="unew" type="button">+ Nuevo usuario</button></div>':''}</div><div id="ub"></div>`;
+  const a=$('unew');if(a)a.onclick=()=>userModal(null);const r=$('rnew');if(r)r.onclick=async()=>{const nm='Rol nuevo '+(vals(S.col.roles).length+1);if(await save('roles',newId('r'),{nombre:nm,orden:vals(S.col.roles).length+1,permisos:{panel:'ver',proyectos:'ver',tareas:'ver',incidentes:'no',fondos:'no',usuarios:'no'}},true))toast('Rol creado: cámbiele el nombre y los permisos en la tabla.',4000)}},
+ body(){const el=$('ub');if(!el)return;const ed=can('usuarios','editar');const U=vals(S.col.usuarios).sort((a,b)=>a.nombre.localeCompare(b.nombre)),R=vals(S.col.roles).sort((a,b)=>(a.orden||9)-(b.orden||9));
+  if(document.activeElement&&el.contains(document.activeElement)&&document.activeElement.matches('input,select'))return;
+  el.innerHTML=`<div class="card" style="margin-bottom:20px"><h2>Usuarios (${U.length})</h2><div class="scroll"><table class="stack" id="tbl"><thead><tr><th>Nombre</th><th>Rol</th><th>Proyectos</th><th>Estado</th><th></th></tr></thead><tbody>${U.map(u=>`<tr><td><b>${esc(u.nombre)}</b>${u.email?`<div class="sub">${esc(u.email)}</div>`:''}</td><td>${esc(S.col.roles[u.rol]?.nombre||u.rol)}</td><td>${u.proyectos?.length?esc(u.proyectos.map(pname).join(', ')):'Todos'}</td><td>${u.activo===false?'<span class="chip">Inactivo</span>':'<span class="chip g">Activo</span>'}${u.cambiarPin?' <span class="chip a">PIN temporal</span>':''}</td><td>${ed?`<button class="sm" type="button" data-u="${esc(u.id)}">Editar</button>`:''}</td></tr>`).join('')}</tbody></table></div></div>
+  <div class="card"><h2>Roles y permisos por módulo</h2><p class="sub" style="margin-top:-6px">No = módulo oculto · Ver = solo lectura · Editar = crear, editar y subir documentos.${ed?' Los cambios se guardan al seleccionarlos.':''}</p><div class="scroll"><table class="mx"><thead><tr><th>Rol</th>${MODS.map(m=>`<th>${esc(m[1])}</th>`).join('')}<th>Usuarios</th></tr></thead><tbody>${R.map(r=>`<tr><td>${ed&&r.id!=='admin'?`<input data-rn="${esc(r.id)}" value="${esc(r.nombre)}" aria-label="Nombre del rol">`:`<b>${esc(r.nombre)}</b>`}</td>${MODS.map(m=>`<td>${ed&&r.id!=='admin'?`<select data-r="${esc(r.id)}" data-m="${m[0]}" aria-label="${esc(r.nombre+' – '+m[1])}">${opt([['no','No'],['ver','Ver'],['editar','Editar']],r.permisos?.[m[0]]||'no')}</select>`:`<span class="chip ${r.permisos?.[m[0]]==='editar'?'n':r.permisos?.[m[0]]==='ver'?'b':''}">${({no:'No',ver:'Ver',editar:'Editar'})[r.permisos?.[m[0]]||'no']}</span>`}</td>`).join('')}<td class="n">${U.filter(u=>u.rol===r.id).length}${ed&&r.id!=='admin'&&!U.some(u=>u.rol===r.id)?` <button class="sm dan" type="button" data-rd="${esc(r.id)}">Eliminar</button>`:''}</td></tr>`).join('')}</tbody></table></div><p class="sub">El rol Administrador siempre tiene acceso completo y no se puede modificar.</p></div>`;
+  el.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>userModal(b.dataset.u));
+  el.querySelectorAll('select[data-r]').forEach(s=>s.onchange=async()=>{const r=S.col.roles[s.dataset.r];if(await save('roles',s.dataset.r,{permisos:{...r.permisos,[s.dataset.m]:s.value}}))toast('Permiso actualizado.');s.blur()});
+  el.querySelectorAll('input[data-rn]').forEach(i=>i.onchange=async()=>{const v=i.value.trim();if(!v)return;if(await save('roles',i.dataset.rn,{nombre:v}))toast('Rol renombrado.');i.blur()});
+  el.querySelectorAll('[data-rd]').forEach(b=>b.onclick=async()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Seguro?';return}if(await del('roles',b.dataset.rd))toast('Rol eliminado.')})}};
+
+/* ---------- recarga en caliente: conservar borradores ---------- */
+let hotDraft=null;
+const hot=window.claude?.hot;
+if(hot){hot.snapshot(()=>({m:S.modal?{kind:S.modal.kind,id:S.modal.id??null}:null,d:hotDraft,f:S.f}));
+  hot.ready(d=>{if(d?.f)Object.assign(S.f,d.f);if(d?.d)hotDraft=d.d;if(d?.m){const w=setInterval(()=>{if(!S.me)return;clearInterval(w);const{kind,id}=d.m;
+    if(kind==='tareas')taskModal(id);else if(kind==='incidentes')recordModal(CFG_I,id);else if(kind==='fondos')recordModal(CFG_F,id)},300);setTimeout(()=>clearInterval(w),20000)}})}
+
+boot();
+}
+</script>
+</body>
+</html>
